@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useApp } from '@/pages/_app';
 // Careers + Contact pages (with segmented chips and expanding panels)
 // Exports: CareersPage, ContactPage, ClientsPage, CSRPage, LLAPage
 
@@ -264,7 +265,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-20"
+          className="absolute inset-0 w-full h-full object-cover object-center z-20"
           onClick={(e) => {
             if (isPlaying) {
               e.stopPropagation(); // Let browser default controls handle play/pause clicks
@@ -290,7 +291,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
         
         {/* Duration badge */}
         <div 
-          className="absolute bottom-3 right-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
+          className="absolute bottom-3 end-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
           style={{ 
             opacity: isPlaying ? 0 : 1, 
             transition: 'opacity 0.2s ease'
@@ -420,7 +421,7 @@ function CinematicVideoPlayer({ video, onClose, relatedVideos = [], onPlayVideo 
     <div className="video-modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="video-modal-container">
         <button 
-          className="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
+          className="absolute top-4 end-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
           onClick={onClose}
           aria-label="Close video player"
         >
@@ -583,7 +584,7 @@ function OfficeAccordion() {
                   <h3 className="text-lg font-heading font-bold text-[var(--text-primary)] mt-1">{office.name}</h3>
                 </div>
                 {!isExpanded && (
-                  <span className="text-brand-gold text-sm ml-2">📍</span>
+                  <span className="text-brand-gold text-sm ms-2">📍</span>
                 )}
               </div>
 
@@ -615,7 +616,7 @@ function OfficeAccordion() {
                 </div>
               ) : (
                 <div className="hidden md:block select-none pointer-events-none opacity-25">
-                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 pl-4">Expand Details</span>
+                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 ps-4">Expand Details</span>
                 </div>
               )}
             </div>
@@ -778,7 +779,7 @@ function CareersPage({ onNav, lang = 'en' }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {testimonials.map((t, i) => (
-              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-l-4 border-l-brand-gold">
+              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-s-4 border-s-brand-gold">
                 <p className="font-heading italic text-lg text-[var(--text-primary)] leading-relaxed mb-6">"{t.quote}"</p>
                 <div className="text-xs font-body font-bold text-brand-gold uppercase tracking-wider">{t.name}</div>
                 <div className="text-xs text-[var(--text-secondary)] mt-1">{t.dept}</div>
@@ -1147,7 +1148,7 @@ function ContactPage({ lang = 'en' }) {
                             <span className="text-[10px]">📍</span>
                           </span>
                         </span>
-                        <span className={`absolute top-7 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
+                        <span className={`absolute top-7 start-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
                           {office.city}
                         </span>
                       </button>
@@ -1828,7 +1829,7 @@ function CSRPage({ lang }) {
             
             {/* Horizontal timeline bar */}
             <div className="relative flex justify-between items-center max-w-4xl mx-auto mb-10 px-4">
-              <div className="absolute left-0 right-0 h-[2px] bg-white/10 z-0"></div>
+              <div className="absolute start-0 end-0 h-[2px] bg-white/10 z-0"></div>
               
               {timelineStages.map((stage) => {
                 const isActive = activeStage === stage.id;
@@ -2090,6 +2091,7 @@ function GlobalCollaborationMap() {
 }
 
 export default function LLAPage({ lang }) {
+  const { onNav } = useApp();
   const isAr = lang === 'ar';
   const isZh = lang === 'zh';
   const [submitted, setSubmitted] = useState(false);
@@ -2100,7 +2102,6 @@ export default function LLAPage({ lang }) {
   const trackerSections = [
     { id: 'lla-hero', labelEn: 'Global Initiative', labelAr: 'المبادرة العالمية', labelZh: '全球协作倡议' },
     { id: 'lla-network', labelEn: 'Global Network', labelAr: 'الشبكة العالمية', labelZh: '全球协作网络' },
-    { id: 'lla-leadership', labelEn: 'LLA Counsel', labelAr: 'مجلس الإدارة', labelZh: 'LLA理事会' },
     { id: 'lla-collaboration', labelEn: 'Global Map', labelAr: 'خريطة التعاون', labelZh: '全球合作版图' },
     { id: 'lla-form', labelEn: 'Partnership Registration', labelAr: 'طلب العضوية', labelZh: '合伙人注册' }
   ];
@@ -2326,15 +2327,46 @@ export default function LLAPage({ lang }) {
         }
       `}</style>
 
-      {/* Editorial Header */}
-      <section className="section bg-[var(--color-bg-surface)] pt-32 pb-24 border-b border-[var(--color-border)]" id="lla-hero">
-        <div className="container text-center max-w-3xl mx-auto">
-          <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-          <h1 className="text-4xl md:text-5xl font-heading font-bold text-[var(--color-text)] mb-6">{T.title}</h1>
-          <div className="divider bg-brand-gold w-12 h-[2px] mx-auto mb-8"></div>
-          <p className="text-[var(--color-text-muted)] text-base md:text-lg leading-relaxed">
-            {T.desc}
-          </p>
+      {/* Video Hero */}
+      <section className="relative w-full h-[60vh] md:h-[75vh] lg:h-screen flex items-center justify-center overflow-hidden border-b border-[var(--color-border)]" id="lla-hero">
+        <div className="absolute inset-0 z-0">
+          <video 
+            src="/videos/LLA/Hero.mp4" 
+            autoPlay 
+            muted 
+            loop 
+            playsInline 
+            className="w-full h-full object-cover object-center"
+          />
+        </div>
+      </section>
+
+      {/* Introduction Section */}
+      <section className="section bg-[var(--color-bg)] border-b border-[var(--color-border)]" id="lla-intro">
+        <div className="container">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            {/* Left Column: Video */}
+            <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl border border-[var(--color-border)] order-1 lg:order-1">
+              <video 
+                src="/videos/LLA/Video.mp4" 
+                autoPlay 
+                muted 
+                loop 
+                playsInline 
+                className="w-full h-full object-cover"
+              />
+            </div>
+            
+            {/* Right Column: Text */}
+            <div className="flex flex-col justify-center order-2 lg:order-2">
+              <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--color-text)] mb-6">
+                SUCCESSFUL COLLABORATION
+              </h2>
+              <p className="text-[var(--color-text-muted)] text-base leading-relaxed text-justify">
+                LLA - Lawgical Legal Association is an initiative of the Lawgical Group wherein we are associated with experts (Lawyers, Corporate Legal Consultants, Collection Specialist and Counsels) around the globe in over 130 countries. The United Arab Emirates (UAE) has emerged as a global business hub, attracting investors and entrepreneurs from around the world. The UAE hasn’t only relied on intrinsic strengths. It has proactively established alliances and trade agreements with overseas countries and major global corporations.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2459,38 +2491,6 @@ export default function LLAPage({ lang }) {
                 })}
               </svg>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* LLA Council / Leadership */}
-      <section className="section bg-[var(--color-bg-surface)] border-b border-[var(--color-border)]" id="lla-leadership">
-        <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.leadEyebrow}</span>
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-[var(--color-text)]">{T.leadTitle}</h2>
-            <div className="divider bg-brand-gold w-12 h-[2px] mx-auto mt-4"></div>
-          </div>
-
-          {/* Leaders Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {leaders.map((leader, index) => (
-              <div key={index} className="group bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-lg overflow-hidden flex flex-col hover:border-brand-gold transition-colors">
-                <div className="aspect-[3/4] relative overflow-hidden bg-[var(--color-bg-surface)]">
-                  <img 
-                    src={leader.img} 
-                    alt={leader.name} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-card)] via-transparent to-transparent opacity-90"></div>
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-end -mt-20 relative z-10 text-center">
-                  <h3 className="text-xl font-heading font-bold text-[var(--color-text)] mb-1">{leader.name}</h3>
-                  <span className="text-[10px] text-brand-gold font-body uppercase tracking-wider font-bold block mb-3">{leader.role}</span>
-                  <p className="text-[var(--color-text-muted)] text-sm leading-relaxed">{leader.desc}</p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

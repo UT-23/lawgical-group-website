@@ -7,20 +7,32 @@ import Nav from '@/components/sections/Nav';
 import Footer from '@/components/sections/Footer';
 import PageDots from '@/components/ui/PageDots';
 import StickyCTA from '@/components/ui/StickyCTA';
-import GavelCursor from '@/components/ui/GavelCursor';
+import PenCursor from '@/components/ui/PenCursor';
 import LoadingScreen from '@/components/ui/LoadingScreen';
+import GlobalSearch from '@/components/ui/GlobalSearch';
 import { TweaksPanel, TweakSection, TweakRadio, TweakToggle } from '@/components/ui/TweaksPanel';
 import { TAGLINES } from '@/lib/data';
+import { useTranslation } from '@/hooks/useTranslation';
 
-const AppContext = createContext();
+import enDict from '@/locales/en.json';
+import arDict from '@/locales/ar.json';
+import zhDict from '@/locales/zh.json';
+
+export const AppContext = createContext();
 
 export function useApp() {
   return useContext(AppContext);
 }
 
+const dictionaries = { en: enDict, ar: arDict, zh: zhDict };
+
 export default function App({ Component, pageProps }) {
   const router = useRouter();
-  const [lang, setLang] = useState('en');
+  
+  const [lang, setLangState] = useState(router.locale || 'en');
+  
+  const dict = dictionaries[lang] || dictionaries.en;
+  
   const [theme, setTheme] = useState('editorial');
   const [tagline, setTagline] = useState('A');
   const [lightMode, setLightMode] = useState(false);
@@ -28,9 +40,34 @@ export default function App({ Component, pageProps }) {
   const [siteLoading, setSiteLoading] = useState(true);
   
   const [transitionProgress, setTransitionProgress] = useState(0);
-  const [transitionState, setTransitionState] = useState('idle'); // 'idle', 'exiting', 'entering'
+  const [transitionState, setTransitionState] = useState('idle');
+  const [searchOpen, setSearchOpen] = useState(false);
 
-  // Dynamic route translation to key
+  // Sync lang with router.locale on mount/change
+  useEffect(() => {
+    if (router.locale && router.locale !== lang) {
+      setLangState(router.locale);
+    }
+  }, [router.locale]);
+
+  // Restore persisted language preference after hydration (avoids SSR mismatch)
+  useEffect(() => {
+    const savedLang = localStorage.getItem('lawgical_lang');
+    if (savedLang && ['en', 'ar', 'zh'].includes(savedLang) && savedLang !== lang) {
+      setLangState(savedLang);
+      document.cookie = `NEXT_LOCALE=${savedLang}; path=/; max-age=31536000`;
+    }
+  }, []);
+
+  const setLang = useCallback((newLang) => {
+    if (['en', 'ar', 'zh'].includes(newLang)) {
+      setLangState(newLang);
+      localStorage.setItem('lawgical_lang', newLang);
+      document.cookie = `NEXT_LOCALE=${newLang}; path=/; max-age=31536000`;
+      router.push(router.pathname, router.asPath, { locale: newLang });
+    }
+  }, [router]);
+
   const routeToKey = {
     '/': 'home',
     '/about': 'about',
@@ -61,14 +98,12 @@ export default function App({ Component, pageProps }) {
     };
     const path = routeMap[page] || '/';
     if (router.pathname !== path) {
-      router.push(path);
+      router.push(path, undefined, { locale: lang });
     }
-  }, [router]);
+  }, [router, lang]);
 
-  // Handle route transitions
   useEffect(() => {
     let progressInterval;
-    
     const handleStart = () => {
       setTransitionState('exiting');
       setTransitionProgress(30);
@@ -83,7 +118,6 @@ export default function App({ Component, pageProps }) {
       clearInterval(progressInterval);
       setTransitionProgress(100);
       setTransitionState('entering');
-      
       const timer = setTimeout(() => {
         setTransitionState('idle');
         setTransitionProgress(0);
@@ -103,11 +137,19 @@ export default function App({ Component, pageProps }) {
     };
   }, [router]);
 
-  // Apply theme settings to document element
   useEffect(() => {
-    const themeMap = { editorial: '', geometric: 'theme-geometric' };
-    const classes = [themeMap[theme] || '', lightMode ? 'light-mode' : ''].filter(Boolean).join(' ');
-    document.documentElement.className = classes;
+    if (theme === 'geometric') {
+      document.documentElement.classList.add('theme-geometric');
+    } else {
+      document.documentElement.classList.remove('theme-geometric');
+    }
+    
+    if (lightMode) {
+      document.documentElement.classList.add('light-mode');
+    } else {
+      document.documentElement.classList.remove('light-mode');
+    }
+
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', lang === 'ar' ? 'ar' : (lang === 'zh' ? 'zh' : 'en'));
   }, [theme, lang, lightMode]);
@@ -127,12 +169,22 @@ export default function App({ Component, pageProps }) {
       cursorEnabled,
       setCursorEnabled,
       onNav,
-      resolvedTagline
+      resolvedTagline,
+      searchOpen,
+      setSearchOpen
     }}>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#163650" />
-        <title>Lawgical Group | Expert Legal Services – Dubai, UAE</title>
+        <title>{dict?.seo?.title || 'Lawgical Group | Expert Legal Services'}</title>
+        <meta name="description" content={dict?.seo?.description || 'Lawgical Group is a premier corporate law firm...'} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={dict?.seo?.ogSiteName || 'Lawgical Group'} />
+        <meta property="og:title" content={dict?.seo?.ogTitle || 'Lawgical Group - Strategic Legal Counsel'} />
+        <meta property="og:description" content={dict?.seo?.description || 'Lawgical Group is a premier corporate law firm...'} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={dict?.seo?.ogTitle || 'Lawgical Group - Strategic Legal Counsel'} />
+        <meta name="twitter:description" content={dict?.seo?.description || 'Lawgical Group is a premier corporate law firm...'} />
       </Head>
 
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -172,7 +224,8 @@ export default function App({ Component, pageProps }) {
         />
         <PageDots activePage={activePage} onNav={onNav} />
         <StickyCTA onNav={onNav} />
-        {cursorEnabled && <GavelCursor />}
+        {cursorEnabled && <PenCursor />}
+        <GlobalSearch />
 
         <TweaksPanel>
           <TweakSection label="Template Variation" />

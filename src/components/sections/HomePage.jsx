@@ -1,3 +1,7 @@
+import PremiumIndustries from '@/components/sections/PremiumIndustries';
+import ClientStories from '@/components/sections/ClientStories';
+import CorporatePartnerEcosystem from '@/components/sections/CorporatePartnerEcosystem';
+import CSRShowcase from '@/components/sections/CSRShowcase';
 import { PRACTICE_PREVIEWS } from '@/lib/data';
 import React, { useState, useEffect, useRef } from 'react';
 // Home page — premium sequential loading screen, shuffle hero, metrics, image reveal cards
@@ -506,7 +510,7 @@ function ScrollVelocityTicker({ lang }) {
         style={{ width: 'max-content' }}
       >
         {/* Block 1 */}
-        <div className="flex items-center gap-12 pr-12">
+        <div className="flex items-center gap-12 pe-12">
           {repeatedList.map((phrase, idx) => (
             <span 
               key={`b1-${idx}`} 
@@ -518,7 +522,7 @@ function ScrollVelocityTicker({ lang }) {
           ))}
         </div>
         {/* Block 2 (identical copy) */}
-        <div className="flex items-center gap-12 pr-12" aria-hidden="true">
+        <div className="flex items-center gap-12 pe-12" aria-hidden="true">
           {repeatedList.map((phrase, idx) => (
             <span 
               key={`b2-${idx}`} 
@@ -557,11 +561,11 @@ function HeroSection({ onNav, lang }) {
   }[lang] || { en: {} };
 
   return (
-    <section className="hero bg-[var(--background)] min-h-screen relative overflow-hidden" aria-label="Hero">
+    <section className="hero bg-[var(--background)] min-h-[100dvh] relative overflow-hidden w-full" aria-label="Hero">
       {/* Background Video */}
       <div className="hero-bg absolute inset-0 pointer-events-none" aria-hidden="true">
         <video
-          className="hero-video-bg absolute inset-0 w-full h-full object-cover"
+          className="hero-video-bg absolute inset-0 w-full h-full object-cover object-center"
           autoPlay
           muted
           loop
@@ -575,35 +579,20 @@ function HeroSection({ onNav, lang }) {
         <div className="hero-video-overlay absolute inset-0" style={{ zIndex: 1 }}></div>
       </div>
 
-      {/* Content Container — h-[calc(100vh-72px)] accounts for .hero's padding-top:72px so the section stays exactly 100vh tall */}
-      <div className="container relative z-10 h-[calc(100vh-72px)] flex flex-col justify-between pt-6 pb-20">
+      {/* Content Container */}
+      <div className="container relative z-10 h-full min-h-[100dvh] pt-[120px] pb-24 md:pt-[100px] md:pb-20 flex flex-col justify-between">
         {/* Top-left: Eyebrow + Divider Unit */}
-        <div className="hero-brand-group flex flex-col items-start text-left" style={{ position: 'relative', zIndex: 10 }}>
+        <div className="hero-brand-group flex flex-col items-start text-start" style={{ position: 'relative', zIndex: 10 }}>
           <span className="eyebrow text-brand-gold text-[10px] md:text-xs uppercase tracking-[0.25em] font-body font-semibold block mb-3">
             {C.eyebrow}
           </span>
           <div className="divider bg-brand-gold/30 w-12 h-[1px]"></div>
         </div>
         
-        {/* Bottom-left: Glass CTAs positioned 15-20% above bottom edge */}
-        <div className="hero-ctas flex flex-wrap gap-4 w-full text-left" style={{ position: 'relative', zIndex: 10 }}>
-          <button 
-            className="hero-glass-btn px-8 py-3 font-semibold uppercase text-xs tracking-wider cursor-pointer" 
-            onClick={() => onNav('contact')}
-          >
-            {C.cta1}
-          </button>
-          <button 
-            className="hero-glass-btn px-8 py-3 font-semibold uppercase text-xs tracking-wider cursor-pointer" 
-            onClick={() => onNav('practice')}
-          >
-            {C.cta2}
-          </button>
-        </div>
       </div>
 
       {/* Scroll Hint */}
-      <div className="hero-scroll-hint absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] tracking-widest uppercase text-[var(--text-secondary)] opacity-60 pointer-events-none" style={{ zIndex: 10 }} aria-hidden="true">
+      <div className="hero-scroll-hint absolute bottom-8 start-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] tracking-widest uppercase text-[var(--text-secondary)] opacity-60 pointer-events-none" style={{ zIndex: 10 }} aria-hidden="true">
         <div className="hero-scroll-line w-[1px] h-10 bg-gradient-to-b from-brand-gold to-transparent animate-bounce"></div>
         <span>{C.scroll}</span>
       </div>
@@ -675,62 +664,6 @@ function ImageRevealCard({ id, name, summary, imgUrl, onClick, lang }) {
   );
 }
 
-function HomePracticePreview({ practiceAreas, onNav, lang }) {
-  const featured = practiceAreas.slice(0, 4);
-  const images = [
-    '/images/insights/corporate_law.png',
-    '/images/insights/transactions.png',
-    '/images/insights/employment.png',
-    '/images/insights/real_estate.png'
-  ];
-
-  return (
-    <section className="section bg-[var(--surface)] text-[var(--text-primary)]" aria-labelledby="practice-preview-heading">
-      <div className="container">
-        {(() => {
-          const T = {
-            en: { eyebrow: 'Our Expertise', title: 'Core Practice Areas', btn: 'All 16 Practice Areas →' },
-            ar: { eyebrow: 'مجالات خبرتنا', title: 'مجالات الممارسة الأساسية', btn: 'جميع مجالات الممارسة الـ 16 ←' },
-            zh: { eyebrow: '我们的专业领域', title: '核心业务领域', btn: '全部 16 个业务领域 →' }
-          }[lang] || { en: {} };
-          return (
-            <>
-              <div className="flex flex-wrap justify-between items-end mb-12 gap-6">
-                <div>
-                  <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-                  <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)]" id="practice-preview-heading">{T.title}</h2>
-                </div>
-                <button className="btn btn-outline-dark border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] hover:text-brand-gold text-[var(--text-primary)] px-6 py-2.5 font-semibold text-xs tracking-wider uppercase" onClick={() => onNav('practice')}>
-                  {T.btn}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {featured.map((p, idx) => {
-                  const preview = (PRACTICE_PREVIEWS && PRACTICE_PREVIEWS[p.abbr]) || {};
-                  const activeLang = lang === 'zh' ? 'zh' : (lang === 'ar' ? 'ar' : 'en');
-                  const nameVal = (preview.name && preview.name[activeLang]) || p.name;
-                  const sumVal = (preview.desc && preview.desc[activeLang]) || p.summary;
-                  return (
-                    <ImageRevealCard 
-                      key={p.id} 
-                      id={p.id} 
-                      name={nameVal} 
-                      summary={sumVal} 
-                      imgUrl={images[idx]} 
-                      onClick={() => onNav('practice')}
-                      lang={lang}
-                    />
-                  );
-                })}
-              </div>
-            </>
-          );
-        })()}
-      </div>
-    </section>
-  );
-}
-
 function HomeAbout({ onNav, lang }) {
   const C = {
     en: {
@@ -783,7 +716,7 @@ function HomeAbout({ onNav, lang }) {
           <div className="relative">
             {/* Spotlight overlay effect for visual luxury */}
             <div className="border border-brand-gold/20 bg-gradient-to-br from-brand-charcoal to-brand-navy p-10 rounded-lg relative overflow-hidden">
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute -top-12 -end-12 w-48 h-48 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
               <blockquote className="font-heading italic text-xl md:text-2xl text-[var(--text-primary)] leading-relaxed mb-8">
                 {C.quote}
               </blockquote>
@@ -799,177 +732,6 @@ function HomeAbout({ onNav, lang }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function HomeIndustryExpertise({ lang, onNav }) {
-  const industries = {
-    en: [
-      { id: 1, name: 'Technology & Venture', summary: 'Advising high-growth startups and tech giants on compliance, venture capital, and IP.', img: '/images/insights/regulatory.png' },
-      { id: 2, name: 'Real Estate & Hospitality', summary: 'Full-cycle legal assistance for property investment, structural joint ventures, and leisure development.', img: '/images/insights/real_estate.png' },
-      { id: 3, name: 'Healthcare & Pharma', summary: 'Navigating healthcare licensing, regulation, compliance, and corporate restructuring.', img: '/images/insights/employment.png' },
-      { id: 4, name: 'Financial Services', summary: 'Providing structural guidance across DFSA, ADGM FSRA regulations and Islamic finance.', img: '/images/insights/transactions.png' },
-      { id: 5, name: 'Energy & Infrastructure', summary: 'Strategic advice on licensing, concession agreements, and major infrastructure initiatives.', img: '/images/insights/arbitration.png' }
-    ],
-    ar: [
-      { id: 1, name: 'التكنولوجيا والمشاريع', summary: 'تقديم المشورة للشركات الناشئة سريعة النمو وعمالقة التكنولوجيا بشأن الامتثال ورأس المال الاستثماري والملكية الفكرية.', img: '/images/insights/regulatory.png' },
-      { id: 2, name: 'العقارات والضيافة', summary: 'مساعدة قانونية كاملة للاستثمار العقاري والمشاريع المشتركة وتطوير المشاريع الترفيهية.', img: '/images/insights/real_estate.png' },
-      { id: 3, name: 'الرعاية الصحية والصيدلة', summary: 'التوجيه في تراخيص الرعاية الصحية والتنظيم والامتثال وإعادة الهيكلة.', img: '/images/insights/employment.png' },
-      { id: 4, name: 'الخدمات المالية', summary: 'توفير التوجيه الهيكلي عبر لوائح سلطة دبي للخدمات المالية وسلطة تنظيم الخدمات المالية في أبوظبي والتمويل الإسلامي.', img: '/images/insights/transactions.png' },
-      { id: 5, name: 'الطاقة والبنية التحتية', summary: 'استشارات استراتيجية بشأن التراخيص واتفاقيات الامتياز ومشاريع البنية التحتية الكبرى.', img: '/images/insights/arbitration.png' }
-    ],
-    zh: [
-      { id: 1, name: '科技与风投', summary: '就合规、风险投资及知识产权为高成长初创企业与科技巨头提供咨询。', img: '/images/insights/regulatory.png' },
-      { id: 2, name: '房地产与酒店业', summary: '为房地产投资、结构化合资及休闲项目开发提供全周期法律协助。', img: '/images/insights/real_estate.png' },
-      { id: 3, name: '医疗与制药', summary: '引导应对医疗许可、监管、合规及公司重组。', img: '/images/insights/employment.png' },
-      { id: 4, name: '金融服务', summary: '就迪拜金融服务局 (DFSA)、阿布扎比全球市场金融服务监管局 (ADGM FSRA) 监管及伊斯兰金融提供结构化指导。', img: '/images/insights/transactions.png' },
-      { id: 5, name: '能源与基础设施', summary: '就许可、特许协议及重大基础设施计划提供战略咨询。', img: '/images/insights/arbitration.png' }
-    ]
-  }[lang] || { en: [] };
-
-  return (
-    <section className="section bg-[var(--surface)] text-[var(--text-primary)]" aria-labelledby="industry-heading">
-      <div className="container">
-        {(() => {
-          const T = {
-            en: {
-              eyebrow: 'Sectors We Serve',
-              title: 'Industry Expertise',
-              desc: 'Complex sectors demand legal advisors who understand the operational landscape. Our lawyers possess sector-specific insight to ensure execution.'
-            },
-            ar: {
-              eyebrow: 'القطاعات التي نخدمها',
-              title: 'الخبرة القطاعية المتخصصة',
-              desc: 'تتطلب القطاعات المعقدة مستشارين قانونيين يفهمون الأعمال بعمق. يمتلك خبراؤنا ممارسة قطاعية متخصصة تضمن الكفاءة والنتائج.'
-            },
-            zh: {
-              eyebrow: '我们服务的行业',
-              title: '行业专业知识',
-              desc: '复杂的行业需要深入理解运营环境的法律顾问。我们的律师具备特定行业的洞察力，以确保精准执行。'
-            }
-          }[lang] || { en: {} };
-          return (
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)]" id="industry-heading">{T.title}</h2>
-              <div className="divider bg-brand-gold w-12 h-[2px] mx-auto my-6"></div>
-              <p className="text-[var(--text-secondary)] text-sm md:text-base leading-relaxed">{T.desc}</p>
-            </div>
-          );
-        })()}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
-          {industries.map((ind) => (
-            <ImageRevealCard 
-              key={ind.id}
-              id={ind.id}
-              name={ind.name}
-              summary={ind.summary}
-              imgUrl={ind.img}
-              onClick={() => onNav('practice')}
-              lang={lang}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function PremiumTestimonialCarousel({ lang }) {
-  const testimonials = {
-    en: [
-      { quote: "Lawgical Group provides institutional-grade legal counsel. Their corporate structuring advice was pivotal for our UAE market entry.", author: "Marcus Vance", role: "CEO, Vance Capital" },
-      { quote: "An elite advisory experience. Their M&A team navigated a highly complex multi-jurisdictional transaction with flawless precision.", author: "Elena Rostova", role: "General Counsel, NordTech" },
-      { quote: "Exceptional dispute resolution advocates. They represented us in a major international arbitration with absolute dedication and expertise.", author: "Tareq Al-Mansoori", role: "Managing Director, Gulf Trade" }
-    ],
-    ar: [
-      { quote: "تقدم مجموعة لوجيكال استشارات قانونية بمستوى مؤسسي رفيع. كانت مشورتهم في هيكلة الشركات حاسمة لدخولنا سوق الإمارات.", author: "ماركوس فانس", role: "الرئيس التنفيذي، فانس كابيتال" },
-      { quote: "تجربة استشارية نخبوية. قاد فريق الدمج والاستحواذ صفقة معقدة عابرة للحدود بدقة متناهية.", author: "إيلينا روستوفا", role: "المستشار العام، نورد تيك" },
-      { quote: "محامون استثنائيون في تسوية النزاعات. مثلونا في تحكيم دولي كبير بتفانٍ وخبرة مطلقة.", author: "طارق المنصوري", role: "العضو المنتدب، غلف تريد" }
-    ],
-    zh: [
-      { quote: "Lawgical Group 提供了机构级的法律顾问服务。他们关于公司架构的咨询意见对我们进入阿联酋市场至关重要。", author: "Marcus Vance", role: "首席执行官, Vance Capital" },
-      { quote: "一次精英级别的顾问体验。他们的并购团队以完美的精准度应对了高度复杂的多司法管辖区交易。", author: "Elena Rostova", role: "总法律顾问, NordTech" },
-      { quote: "杰出的争议解决倡导者。他们以绝对的敬业精神与专业知识代表我们参与了一项重大的国际仲裁。", author: "Tareq Al-Mansoori", role: "常务董事, Gulf Trade" }
-    ]
-  };
-
-  const list = testimonials[lang] || testimonials.en;
-  const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const [touchStart, setTouchStart] = useState(null);
-
-  useEffect(() => {
-    if (hovered) return;
-    const timer = setInterval(() => {
-      setIndex(i => (i + 1) % list.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [hovered, list]);
-
-  const handleTouchStart = (e) => {
-    setTouchStart(e.touches[0].clientX);
-  };
-
-  const handleTouchMove = (e) => {
-    if (!touchStart) return;
-    const current = e.touches[0].clientX;
-    const diff = touchStart - current;
-    if (diff > 50) {
-      setIndex(i => (i + 1) % list.length);
-      setTouchStart(null);
-    } else if (diff < -50) {
-      setIndex(i => (i - 1 + list.length) % list.length);
-      setTouchStart(null);
-    }
-  };
-
-  return (
-    <div 
-      className="relative max-w-3xl mx-auto py-12 px-6 border border-[var(--color-border)] bg-[var(--background)]/60 backdrop-blur-md rounded-lg shadow-xl"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-    >
-      <div className="text-center">
-        <span className="text-6xl text-brand-gold font-serif opacity-30 select-none block h-8">“</span>
-        <blockquote className="text-lg md:text-xl font-heading text-[var(--text-primary)] italic leading-relaxed px-4 md:px-12 transition-all duration-300" style={{ minHeight: '100px' }}>
-          {list[index].quote}
-        </blockquote>
-        <div className="mt-6">
-          <div className="font-body text-brand-gold font-bold text-sm uppercase tracking-wider">{list[index].author}</div>
-          <div className="font-body text-[var(--text-secondary)] text-xs mt-1">{list[index].role}</div>
-        </div>
-      </div>
-
-      <div className="flex justify-center gap-4 mt-8">
-        <button 
-          onClick={() => setIndex(i => (i - 1 + list.length) % list.length)}
-          className="w-8 h-8 rounded-full border border-[var(--color-border)] flex items-center justify-center hover:border-brand-gold text-[var(--text-secondary)] hover:text-brand-gold transition-colors"
-          aria-label="Previous testimonial"
-        >
-          ←
-        </button>
-        <div className="flex items-center gap-2">
-          {list.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIndex(i)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${i === index ? 'w-4 bg-brand-gold' : 'bg-white/20'}`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-        <button 
-          onClick={() => setIndex(i => (i + 1) % list.length)}
-          className="w-8 h-8 rounded-full border border-[var(--color-border)] flex items-center justify-center hover:border-brand-gold text-[var(--text-secondary)] hover:text-brand-gold transition-colors"
-          aria-label="Next testimonial"
-        >
-          →
-        </button>
-      </div>
-    </div>
   );
 }
 
@@ -1007,54 +769,75 @@ const INSIGHT_IMAGES = {
 };
 
 function HomeInsights({ insights, onNav, lang }) {
+  const T = {
+    en: { eyebrow: 'Latest Insights', title: 'From Our Lawyers', btn: 'All Insights →', read: 'Read Article →' },
+    ar: { eyebrow: 'آخر المستجدات', title: 'مقالات وتحليلات قانونية', btn: 'جميع المقالات ←', read: 'اقرأ المزيد ←' },
+    zh: { eyebrow: '最新资讯', title: '律师视点', btn: '全部资讯 →', read: '阅读全文 →' }
+  }[lang] || { en: {} };
+
+  const featured = insights[0];
+  const list = insights.slice(1, 4);
+
+  const getCat = (ins) => lang === 'zh' ? (ins.categoryZh || ins.category) : ins.category;
+  const getTitle = (ins) => lang === 'zh' ? (ins.titleZh || ins.title) : ins.title;
+  const getSnippet = (ins) => lang === 'zh' ? (ins.snippetZh || ins.snippet) : ins.snippet;
+  const getDate = (ins) => lang === 'zh' ? (ins.dateZh || ins.date) : ins.date;
+
   return (
     <section className="section bg-[var(--surface)] text-[var(--text-primary)]" aria-labelledby="insights-preview-heading">
       <div className="container">
-        {(() => {
-          const T = {
-            en: { eyebrow: 'Latest Insights', title: 'From Our Lawyers', btn: 'All Insights →', read: 'Read Article →' },
-            ar: { eyebrow: 'آخر المستجدات', title: 'مقالات وتحليلات قانونية', btn: 'جميع المقالات ←', read: 'اقرأ المزيد ←' },
-            zh: { eyebrow: '最新资讯', title: '律师视点', btn: '全部资讯 →', read: '阅读全文 →' }
-          }[lang] || { en: {} };
-          return (
-            <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 }}>
-                <div>
-                  <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-                  <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)]" id="insights-preview-heading" style={{ marginBottom: 0 }}>{T.title}</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, flexWrap: 'wrap', gap: 16 }}>
+          <div>
+            <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)]" id="insights-preview-heading" style={{ marginBottom: 0 }}>{T.title}</h2>
+          </div>
+          <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] text-[var(--text-primary)] px-6 py-2.5 font-semibold text-xs tracking-wider uppercase" onClick={() => onNav('insights')}>
+            {T.btn}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          {/* Left: Featured Article */}
+          {featured && (
+            <div className="group cursor-pointer flex flex-col h-full" onClick={() => onNav('insights')}>
+              <div className="relative overflow-hidden rounded-lg mb-6 h-80 lg:h-[420px] w-full">
+                <img src={INSIGHT_IMAGES[featured.category] || INSIGHT_IMAGES['Corporate Law']} alt="" className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-card)] via-transparent to-transparent opacity-80 z-0"></div>
+                <span className="bg-brand-gold/90 text-brand-navy text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded absolute bottom-6 start-6 z-10 shadow-lg">{getCat(featured)}</span>
+              </div>
+              <h3 className="text-2xl md:text-3xl font-heading font-bold text-[var(--text-primary)] mb-4 group-hover:text-brand-gold transition-colors">{getTitle(featured)}</h3>
+              <p className="text-[var(--text-secondary)] text-base leading-relaxed mb-6 line-clamp-3 flex-grow">{getSnippet(featured)}</p>
+              <div className="flex items-center text-xs text-[var(--text-secondary)] gap-4 font-medium uppercase tracking-wider">
+                <span>{getDate(featured)}</span>
+                <span className="w-1 h-1 rounded-full bg-brand-gold/50"></span>
+                <span>5 MIN READ</span>
+              </div>
+            </div>
+          )}
+
+          {/* Right: Stacked Cards */}
+          <div className="flex flex-col gap-6 justify-start">
+            {list.map(ins => (
+              <div key={ins.id} className="group cursor-pointer flex items-center gap-6 p-4 rounded-lg hover:bg-[var(--background)] border border-transparent hover:border-[var(--color-border)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg" onClick={() => onNav('insights')}>
+                <div className="w-32 h-24 flex-shrink-0 overflow-hidden rounded relative">
+                  <img src={INSIGHT_IMAGES[ins.category] || INSIGHT_IMAGES['Corporate Law']} alt="" className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500 ease-out" />
                 </div>
-                <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] text-[var(--text-primary)] px-6 py-2.5 font-semibold text-xs tracking-wider uppercase" onClick={() => onNav('insights')}>
-                  {T.btn}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {insights.slice(0, 3).map(ins => {
-                  const cat = lang === 'zh' ? (ins.categoryZh || ins.category) : ins.category;
-                  const title = lang === 'zh' ? (ins.titleZh || ins.title) : ins.title;
-                  const snippet = lang === 'zh' ? (ins.snippetZh || ins.snippet) : ins.snippet;
-                  const date = lang === 'zh' ? (ins.dateZh || ins.date) : ins.date;
-                  return (
-                    <div key={ins.id} className="insight-card bg-[var(--background)]/60 hover:border-brand-gold border border-[var(--color-border)] rounded-lg overflow-hidden group transition-all duration-300">
-                      <div className="insight-card-img h-44 overflow-hidden relative">
-                        <img src={INSIGHT_IMAGES[ins.category] || INSIGHT_IMAGES['Corporate Law']} alt="" className="insight-card-img-bg" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-card)] via-transparent to-transparent opacity-90 z-0"></div>
-                        <span className="insight-category bg-brand-gold/15 text-brand-gold text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded absolute bottom-6 left-6 z-10">{cat}</span>
-                      </div>
-                      <div className="insight-card-body p-6">
-                        <h3 className="insight-title text-lg font-heading font-bold text-[var(--text-primary)] mb-2 group-hover:text-brand-gold transition-colors">{title}</h3>
-                        <p className="insight-snippet text-[var(--text-secondary)] text-sm leading-relaxed mb-6 line-clamp-3">{snippet}</p>
-                        <div className="insight-meta flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                          <span>{date}</span>
-                          <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>{T.read}</span>
-                        </div>
-                      </div>
+                <div className="flex-grow flex flex-col justify-center">
+                  <span className="text-brand-gold text-[10px] uppercase font-bold tracking-wider mb-2 block">{getCat(ins)}</span>
+                  <h4 className="text-base font-heading font-bold text-[var(--text-primary)] mb-3 group-hover:text-brand-gold transition-colors line-clamp-2">{getTitle(ins)}</h4>
+                  <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium uppercase tracking-wider">
+                    <div className="flex items-center gap-3">
+                      <span>{getDate(ins)}</span>
+                      <span className="w-1 h-1 rounded-full bg-brand-gold/50"></span>
+                      <span>5 MIN READ</span>
                     </div>
-                  );
-                })}
+                    <span className="text-brand-gold opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">→</span>
+                  </div>
+                </div>
               </div>
-            </>
-          );
-        })()}
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -1089,20 +872,13 @@ function HomeCTA({ onNav, lang }) {
     <section className="section bg-[var(--background)] text-[var(--text-primary)] relative overflow-hidden" aria-labelledby="cta-heading">
       <div className="hero-bg-grid absolute inset-0 opacity-20 pointer-events-none"></div>
       <div className="container relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: CTA text & buttons */}
-          <div className="lg:col-span-7 text-center lg:text-left">
-            <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{C.eyebrow}</span>
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)] mb-4" id="cta-heading">{C.title}</h2>
-            <p className="text-[var(--text-secondary)] leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">{C.sub}</p>
-            <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-              <button className="btn btn-primary bg-brand-gold hover:bg-brand-gold/90 text-brand-navy px-8 py-3 font-semibold uppercase text-xs tracking-wider" onClick={() => onNav('contact')}>{C.btn1}</button>
-              <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] text-[var(--text-primary)] px-8 py-3 font-semibold uppercase text-xs tracking-wider" onClick={() => onNav('attorneys')}>{C.btn2}</button>
-            </div>
-          </div>
-          {/* Right Column: Interactive Scales of Justice */}
-          <div className="lg:col-span-5 hidden lg:flex justify-center items-center relative h-[380px]">
-            <ScalesCanvas />
+        <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+          <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-4">{C.eyebrow}</span>
+          <h2 className="text-3xl md:text-5xl font-heading font-bold text-[var(--text-primary)] mb-6" id="cta-heading">{C.title}</h2>
+          <p className="text-[var(--text-secondary)] text-lg leading-relaxed mb-10 max-w-2xl">{C.sub}</p>
+          <div className="flex flex-wrap justify-center gap-6">
+            <button className="btn btn-primary bg-brand-gold hover:bg-brand-gold/90 text-brand-navy px-8 py-3.5 font-semibold uppercase text-xs tracking-wider" onClick={() => onNav('contact')}>{C.btn1}</button>
+            <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] text-[var(--text-primary)] px-8 py-3.5 font-semibold uppercase text-xs tracking-wider" onClick={() => onNav('attorneys')}>{C.btn2}</button>
           </div>
         </div>
       </div>
@@ -1125,17 +901,16 @@ export default function HomePage({ practiceAreas, insights, onNav, lang }) {
       <HeroSection onNav={onNav} lang={lang} />
       <HeroIntroductionSection onNav={onNav} lang={lang} />
       <TrustMetricsBar lang={lang} />
-      <HomePracticePreview practiceAreas={practiceAreas} onNav={onNav} lang={lang} />
+      
       <HomeAbout onNav={onNav} lang={lang} />
-      <HomeIndustryExpertise lang={lang} onNav={onNav} />
-      <HomeTestimonials lang={lang} />
+      
+      <PremiumIndustries lang={lang} />
+      <ClientStories lang={lang} />
+      <CorporatePartnerEcosystem lang={lang} />
+      
+      <CSRShowcase lang={lang} onNav={onNav} />
       <HomeInsights insights={insights} onNav={onNav} lang={lang} />
       <HomeCTA onNav={onNav} lang={lang} />
     </main>
   );
 }
-
-
-
-
-

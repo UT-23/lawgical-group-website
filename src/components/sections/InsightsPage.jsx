@@ -362,7 +362,7 @@ function InsightsCarousel({ insights, lang }) {
             const imageUrl = INSIGHT_IMAGES[ins.category] || INSIGHT_IMAGES['Corporate Law'];
 
             return (
-              <div key={ins.id} style={{ flex: `0 0 calc(${100 / visible}% - 16px)`, minWidth: 0 }}>
+              <div key={ins.id} id={`insight-${ins.id}`} style={{ flex: `0 0 calc(${100 / visible}% - 16px)`, minWidth: 0 }}>
                 <div className="insight-card border border-[var(--color-border)] rounded-lg overflow-hidden group transition-all duration-300 flex flex-col h-full bg-[var(--color-bg-card)]">
                   {/* Background Image Wrap */}
                   <div className="insight-card-bg-wrap">
@@ -519,8 +519,8 @@ export default function InsightsPage({ insights, lang }) {
       {/* Featured */}
       <section className="section bg-[var(--background)]">
         <div className="container">
-          <div className="p-8 md:p-12 border border-[var(--color-border)] bg-[var(--surface)]/60 rounded-lg grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative overflow-hidden">
-            <div className="absolute -top-12 -right-12 w-48 h-48 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+          <div id={`insight-${featured.id}`} className="p-8 md:p-12 border border-[var(--color-border)] bg-[var(--surface)]/60 rounded-lg grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative overflow-hidden">
+            <div className="absolute -top-12 -end-12 w-48 h-48 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
             <div className="lg:col-span-2">
               <span className="tag bg-brand-gold/15 text-brand-gold text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded mb-4 inline-block">{T.featuredTag}</span>
               <h2 className="text-2xl md:text-3xl font-heading font-bold text-[var(--text-primary)] mb-4 leading-snug">{featuredTitle}</h2>
@@ -532,7 +532,7 @@ export default function InsightsPage({ insights, lang }) {
                 <span className="text-xs text-[var(--text-secondary)]">{featuredDate}</span>
               </div>
             </div>
-            <div className="hidden lg:flex flex-col items-center justify-center border-l border-[var(--color-border)] pl-8 h-full">
+            <div className="hidden lg:flex flex-col items-center justify-center border-s border-[var(--color-border)] ps-8 h-full">
               <span className="insight-category bg-brand-gold/10 text-brand-gold text-xs font-bold tracking-wider px-4 py-1.5 rounded">{featuredCat}</span>
               <div className="text-[var(--text-secondary)]/10 font-heading text-6xl font-bold mt-4 select-none">{lang === 'zh' ? '视点' : (lang === 'ar' ? 'تحليل' : 'Insight')}</div>
             </div>

@@ -1,5 +1,6 @@
-﻿import { PRACTICE_PREVIEWS } from '@/lib/data';
+import { PRACTICE_PREVIEWS } from '@/lib/data';
 import React, { useState, useEffect, useRef } from 'react';
+import * as THREE from 'three';
 // About (with timeline & leadership spotlight) + Practice Areas (with image reveal cards)
 // Exports: AboutPage, PracticePage
 
@@ -140,15 +141,8 @@ function ThreeArchitectureBg({ active = true }) {
     const isMobile = typeof window !== 'undefined' ? window.innerWidth < 768 : false;
     if (isMobile) return;
 
-    if (typeof window.THREE === 'undefined') {
-      console.warn('Three.js is not loaded.');
-      return;
-    }
-
     const container = mountRef.current;
     if (!container) return;
-
-    const THREE = window.THREE;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
@@ -653,15 +647,14 @@ function AboutPage({ attorneys, onNav, lang }) {
       {/* Dark Header */}
       {(() => {
         const T = {
-          en: { eyebrow: 'Who We Are', title: 'About Lawgical Group', desc: 'A premier corporate law firm built on two decades of experience serving businesses across the UAE and GCC.' },
-          ar: { eyebrow: 'من نحن', title: 'حول مجموعة لوجيكال', desc: 'شركة محاماة رائدة للشركات مبنية على عقدين من الخبرة في خدمة الشركات في جميع أنحاء الإمارات والخليج.' },
-          zh: { eyebrow: '关于我们', title: '关于 Lawgical Group', desc: '一家依托二十载行业积淀、竭诚服务阿联酋与海合会地区企业的一流公司法律事务所。' }
+          en: { title: 'About Lawgical Group', desc: 'A premier corporate law firm built on two decades of experience serving businesses across the UAE and GCC.' },
+          ar: { title: 'حول مجموعة لوجيكال', desc: 'شركة محاماة رائدة للشركات مبنية على عقدين من الخبرة في خدمة الشركات في جميع أنحاء الإمارات والخليج.' },
+          zh: { title: '关于 Lawgical Group', desc: '一家依托二十载行业积淀、竭诚服务阿联酋与海合会地区企业的一流公司法律事务所。' }
         }[lang] || { en: {} };
         return (
           <section className="section bg-[var(--surface)] pt-32 pb-24 border-b border-[var(--color-border)] fade-in" id="about-story-start">
             <div className="container">
               <div style={{ maxWidth: 640 }}>
-                <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
                 <h1 className="text-4xl md:text-5xl font-heading font-bold text-[var(--text-primary)] mb-6">{T.title}</h1>
                 <div className="divider bg-brand-gold w-12 h-[2px] mb-8"></div>
                 <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{T.desc}</p>
@@ -771,57 +764,35 @@ function AboutPage({ attorneys, onNav, lang }) {
         </div>
       </section>
 
-      {/* Senior Team with Spotlight Interaction */}
+      {/* Team Transition Section */}
       <section className="section bg-[var(--surface)] fade-in">
         <div className="container">
-          {(() => {
-            const T = {
-              en: { eyebrow: 'Leadership', title: 'Our Senior Team', btn: 'View All Attorneys' },
-              ar: { eyebrow: 'القيادة', title: 'فريقنا رفيع المستوى', btn: 'عرض جميع المحامين' },
-              zh: { eyebrow: '管理团队', title: '我们的资深团队', btn: '查看所有出庭律师' }
-            }[lang] || { en: {} };
-            return (
-              <div className="flex flex-wrap justify-between items-end mb-12 gap-6">
-                <div>
-                  <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-                  <h2 className="text-3xl font-heading font-bold text-[var(--text-primary)]">{T.title}</h2>
-                </div>
-                <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] hover:text-brand-gold text-[var(--text-primary)] px-6 py-2.5 font-semibold text-xs tracking-wider uppercase" onClick={() => onNav('attorneys')}>
-                  {T.btn}
-                </button>
-              </div>
-            );
-          })()}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 attorneys-grid-container">
-            {attorneys.slice(0, 4).map(a => {
-              const name = lang === 'zh' ? (a.nameZh || a.name) : a.name;
-              const title = lang === 'zh' ? (a.titleZh || a.title) : a.title;
-              const prac = lang === 'zh' ? (a.practiceZh || a.practice) : a.practice;
-              const btnTooltip = { en: 'View Bio', ar: 'عرض السيرة الذاتية', zh: '查看简历' }[lang] || 'View Bio';
-              return (
-                <div 
-                  key={a.id} 
-                  className="attorney-card group bg-[var(--background)]/60 border border-[var(--color-border)] rounded-lg overflow-hidden flex flex-col cursor-pointer"
-                  onClick={() => onNav('attorneys')}
-                  data-cursor-tooltip={btnTooltip}
-                >
-                  <div className="spotlight-container aspect-[4/5] bg-gradient-to-b from-brand-charcoal to-brand-navy flex items-center justify-center relative">
-                    <div className="spotlight-overlay"></div>
-                    {a.image ? (
-                      <img src={a.image} alt={name} className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 relative z-0"  style={{ objectPosition: a.focalPoint || 'center top' }} />
-                    ) : (
-                      <span className="attorney-initials text-[var(--text-secondary)]/20 font-heading text-6xl font-bold">{a.initials}</span>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-transparent to-transparent z-10 opacity-60"></div>
-                  </div>
-                  <div className="attorney-info p-6 flex-1 flex flex-col justify-end">
-                    <div className="attorney-name text-lg font-heading font-bold text-[var(--text-primary)] mb-1">{name}</div>
-                    <div className="attorney-title text-[10px] font-body font-bold text-brand-gold uppercase tracking-wider mb-2">{title}</div>
-                    <div className="attorney-practice text-xs text-[var(--text-secondary)]">{prac}</div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="bg-[var(--background)]/60 border border-[var(--color-border)] rounded-2xl p-12 lg:p-16 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-16">
+            <div className="flex-1">
+              <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-4">
+                {lang === 'ar' ? 'فريقنا' : (lang === 'zh' ? '我们的团队' : 'Our Team')}
+              </span>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)] mb-4">
+                {lang === 'ar' ? 'تعرف على الأشخاص وراء Lawgical' : (lang === 'zh' ? '认识 Lawgical 背后的核心人物' : 'Meet the People Behind Lawgical')}
+              </h2>
+              <p className="text-[var(--text-secondary)] text-sm leading-relaxed max-w-xl">
+                {lang === 'ar' 
+                  ? 'فريق من المحترفين القانونيين ذوي الخبرة الملتزمين بتقديم المشورة الاستراتيجية والخبرة العابرة للحدود وعلاقات العملاء الموثوقة.' 
+                  : (lang === 'zh' 
+                    ? '一支由经验丰富的法律专业人士组成的团队，致力于提供战略咨询、跨境专业知识和值得信赖的客户关系。' 
+                    : 'A team of experienced legal professionals committed to delivering strategic counsel, cross-border expertise, and trusted client relationships.')}
+              </p>
+            </div>
+            <div>
+              <button 
+                onClick={() => onNav('attorneys')}
+                className="group relative inline-flex items-center gap-2 text-sm font-heading font-bold uppercase tracking-widest text-[var(--text-primary)] hover:text-brand-gold transition-colors py-2"
+              >
+                <span>{lang === 'ar' ? 'عرض فريقنا' : (lang === 'zh' ? '查看我们的团队' : 'View Our Team')}</span>
+                <span className="transition-transform duration-300 group-hover:translate-x-2">→</span>
+                <span className="absolute start-0 bottom-0 w-0 h-[1px] bg-brand-gold transition-all duration-300 group-hover:w-full"></span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -934,9 +905,11 @@ export default function PracticePage({ practiceAreas, lang }) {
               const name = (preview.name && preview.name[activeLang]) || p.name;
               const summary = (preview.desc && preview.desc[activeLang]) || p.summary;
               const learnMoreBtn = { en: 'Learn More →', ar: 'عرض التفاصيل ←', zh: '了解更多 →' }[lang] || 'Learn More →';
+              const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
               return (
-                <div 
+                <div
                   key={p.id}
+                  id={`practice-${slug}`}
                   onClick={() => setSelectedPractice(p)}
                   className="image-reveal-card h-72 p-8 flex flex-col justify-end group cursor-pointer"
                   role="button"

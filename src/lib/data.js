@@ -269,7 +269,7 @@ export const INSIGHTS = [
   },
 ];
 
-export const PAGES = ['home','about','practice','clients','csr','lla','insights','contact'];
+export const PAGES = ['home','about','practice','attorneys','clients','csr','lla','insights','careers','contact'];
 
 export const TAGLINES = {
   en: {
@@ -328,7 +328,7 @@ export const NAV_LABELS = {
 export const NAV_LINK_DEFS = [
   { key: 'home',      labelKey: 'home' },
   { key: 'about',     labelKey: 'about' },
-  { key: 'practice',  labelKey: 'practice', hasMega: true },
+  { key: 'practice',  labelKey: 'practice' },
   { key: 'clients',   labelKey: 'clients' },
   { key: 'csr',       labelKey: 'csr' },
   { key: 'lla',       labelKey: 'lla' },

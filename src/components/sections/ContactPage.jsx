@@ -264,7 +264,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-20"
+          className="absolute inset-0 w-full h-full object-cover object-center z-20"
           onClick={(e) => {
             if (isPlaying) {
               e.stopPropagation(); // Let browser default controls handle play/pause clicks
@@ -290,7 +290,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
         
         {/* Duration badge */}
         <div 
-          className="absolute bottom-3 right-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
+          className="absolute bottom-3 end-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
           style={{ 
             opacity: isPlaying ? 0 : 1, 
             transition: 'opacity 0.2s ease'
@@ -420,7 +420,7 @@ function CinematicVideoPlayer({ video, onClose, relatedVideos = [], onPlayVideo 
     <div className="video-modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="video-modal-container">
         <button 
-          className="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
+          className="absolute top-4 end-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
           onClick={onClose}
           aria-label="Close video player"
         >
@@ -583,7 +583,7 @@ function OfficeAccordion() {
                   <h3 className="text-lg font-heading font-bold text-[var(--text-primary)] mt-1">{office.name}</h3>
                 </div>
                 {!isExpanded && (
-                  <span className="text-brand-gold text-sm ml-2">📍</span>
+                  <span className="text-brand-gold text-sm ms-2">📍</span>
                 )}
               </div>
 
@@ -615,7 +615,7 @@ function OfficeAccordion() {
                 </div>
               ) : (
                 <div className="hidden md:block select-none pointer-events-none opacity-25">
-                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 pl-4">Expand Details</span>
+                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 ps-4">Expand Details</span>
                 </div>
               )}
             </div>
@@ -778,7 +778,7 @@ function CareersPage({ onNav, lang = 'en' }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {testimonials.map((t, i) => (
-              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-l-4 border-l-brand-gold">
+              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-s-4 border-s-brand-gold">
                 <p className="font-heading italic text-lg text-[var(--text-primary)] leading-relaxed mb-6">"{t.quote}"</p>
                 <div className="text-xs font-body font-bold text-brand-gold uppercase tracking-wider">{t.name}</div>
                 <div className="text-xs text-[var(--text-secondary)] mt-1">{t.dept}</div>
@@ -827,9 +827,16 @@ export default function ContactPage({ lang = 'en' }) {
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', phone: '', practice: '', message: '' });
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [errors, setErrors] = useState({});
 
   function handleSubmit(e) {
     e.preventDefault();
+    const errs = {};
+    if (!form.name.trim()) errs.name = true;
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = true;
+    if (!form.message.trim()) errs.message = true;
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setErrors({});
     setSubmitted(true);
   }
 
@@ -1018,11 +1025,11 @@ export default function ContactPage({ lang = 'en' }) {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div className="flex flex-col gap-2">
                       <label className="text-[10px] font-body font-bold text-[var(--text-secondary)] uppercase tracking-wider" htmlFor="cf-name">{T.labelName}</label>
-                      <input id="cf-name" className="form-input bg-[var(--background)]/60 border border-[var(--color-border)] rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all" type="text" required placeholder={T.placeholderName} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+                      <input id="cf-name" className={`form-input bg-[var(--background)]/60 border rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all ${errors.name ? 'border-red-500' : 'border-[var(--color-border)]'}`} type="text" required placeholder={T.placeholderName} value={form.name} onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: false })); }} />
                     </div>
                     <div className="flex flex-col gap-2">
                       <label className="text-[10px] font-body font-bold text-[var(--text-secondary)] uppercase tracking-wider" htmlFor="cf-email">{T.labelEmail}</label>
-                      <input id="cf-email" className="form-input bg-[var(--background)]/60 border border-[var(--color-border)] rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all" type="email" required placeholder="you@company.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
+                      <input id="cf-email" className={`form-input bg-[var(--background)]/60 border rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all ${errors.email ? 'border-red-500' : 'border-[var(--color-border)]'}`} type="email" required placeholder="you@company.com" value={form.email} onChange={e => { setForm(f => ({ ...f, email: e.target.value })); setErrors(er => ({ ...er, email: false })); }} />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -1054,7 +1061,7 @@ export default function ContactPage({ lang = 'en' }) {
 
                   <div className="flex flex-col gap-2 mb-6">
                     <label className="text-[10px] font-body font-bold text-[var(--text-secondary)] uppercase tracking-wider" htmlFor="cf-message">{T.labelMessage}</label>
-                    <textarea id="cf-message" className="form-input bg-[var(--background)]/60 border border-[var(--color-border)] rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all h-32" required placeholder={T.placeholderMessage} value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))}></textarea>
+                    <textarea id="cf-message" className={`form-input bg-[var(--background)]/60 border rounded-lg p-3 text-[var(--text-primary)] focus:border-brand-gold focus:ring-1 focus:ring-brand-gold outline-none transition-all h-32 ${errors.message ? 'border-red-500' : 'border-[var(--color-border)]'}`} required placeholder={T.placeholderMessage} value={form.message} onChange={e => { setForm(f => ({ ...f, message: e.target.value })); setErrors(er => ({ ...er, message: false })); }}></textarea>
                   </div>
                   <button type="submit" className="btn btn-primary bg-brand-gold hover:bg-brand-gold/90 text-brand-navy w-full py-3 text-xs font-bold uppercase tracking-wider">
                     {T.submitBtn}
@@ -1147,7 +1154,7 @@ export default function ContactPage({ lang = 'en' }) {
                             <span className="text-[10px]">📍</span>
                           </span>
                         </span>
-                        <span className={`absolute top-7 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
+                        <span className={`absolute top-7 start-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
                           {office.city}
                         </span>
                       </button>
@@ -1828,7 +1835,7 @@ function CSRPage({ lang }) {
             
             {/* Horizontal timeline bar */}
             <div className="relative flex justify-between items-center max-w-4xl mx-auto mb-10 px-4">
-              <div className="absolute left-0 right-0 h-[2px] bg-white/10 z-0"></div>
+              <div className="absolute start-0 end-0 h-[2px] bg-white/10 z-0"></div>
               
               {timelineStages.map((stage) => {
                 const isActive = activeStage === stage.id;

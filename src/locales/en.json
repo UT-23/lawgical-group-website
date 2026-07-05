@@ -1,0 +1,56 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "practice": "Expertise",
+    "clients": "Clients",
+    "csr": "CSR",
+    "lla": "LLA",
+    "insights": "Insights",
+    "book": "Consult Us",
+    "searchPlaceholder": "Search our website...",
+    "searchNoResults": "No results found for",
+    "searchPractices": "Practice Areas",
+    "searchAttorneys": "Attorneys",
+    "searchInsights": "Insights",
+    "searchClose": "Close Search",
+    "searchCmd": "Search",
+    "searchPages": "Pages"
+  },
+  "footer": {
+    "headquarters": "Headquarters",
+    "address1": "Level 14, Boulevard Plaza Tower 1",
+    "address2": "Downtown Dubai, UAE",
+    "contact": "Contact Us",
+    "phone": "+971 4 555 5555",
+    "email": "info@lawgicalgroup.com",
+    "quickLinks": "Quick Links",
+    "followUs": "Follow Us",
+    "linkedin": "LinkedIn",
+    "twitter": "Twitter",
+    "instagram": "Instagram",
+    "rights": "All Rights Reserved",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "home": {
+    "hero": {
+      "tagline": "GLOBAL EXCELLENCE. LOCAL EXPERTISE.",
+      "title": "Empowering Your Business Through Strategic Legal Excellence.",
+      "desc": "Lawgical Group is a premier corporate law firm in the UAE, providing bespoke legal solutions to regional and international clients across complex business landscapes.",
+      "cta": "Get Expert Advice"
+    },
+    "stats": {
+      "years": "Years of Expertise",
+      "cases": "Successful Cases",
+      "countries": "Countries Reached",
+      "experts": "Legal Experts"
+    }
+  },
+  "seo": {
+    "title": "Lawgical Group | Expert Legal Services – Dubai, UAE",
+    "description": "Lawgical Group is a premier corporate law firm in the UAE providing strategic legal solutions for regional and international clients.",
+    "ogSiteName": "Lawgical Group",
+    "ogTitle": "Lawgical Group - Strategic Legal Counsel"
+  }
+}

@@ -264,7 +264,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-20"
+          className="absolute inset-0 w-full h-full object-cover object-center z-20"
           onClick={(e) => {
             if (isPlaying) {
               e.stopPropagation(); // Let browser default controls handle play/pause clicks
@@ -290,7 +290,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
         
         {/* Duration badge */}
         <div 
-          className="absolute bottom-3 right-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
+          className="absolute bottom-3 end-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider z-25"
           style={{ 
             opacity: isPlaying ? 0 : 1, 
             transition: 'opacity 0.2s ease'
@@ -420,7 +420,7 @@ function CinematicVideoPlayer({ video, onClose, relatedVideos = [], onPlayVideo 
     <div className="video-modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="video-modal-container">
         <button 
-          className="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
+          className="absolute top-4 end-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
           onClick={onClose}
           aria-label="Close video player"
         >
@@ -583,7 +583,7 @@ function OfficeAccordion() {
                   <h3 className="text-lg font-heading font-bold text-[var(--text-primary)] mt-1">{office.name}</h3>
                 </div>
                 {!isExpanded && (
-                  <span className="text-brand-gold text-sm ml-2">📍</span>
+                  <span className="text-brand-gold text-sm ms-2">📍</span>
                 )}
               </div>
 
@@ -615,7 +615,7 @@ function OfficeAccordion() {
                 </div>
               ) : (
                 <div className="hidden md:block select-none pointer-events-none opacity-25">
-                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 pl-4">Expand Details</span>
+                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 ps-4">Expand Details</span>
                 </div>
               )}
             </div>
@@ -778,7 +778,7 @@ export default function CareersPage({ onNav, lang = 'en' }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {testimonials.map((t, i) => (
-              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-l-4 border-l-brand-gold">
+              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-s-4 border-s-brand-gold">
                 <p className="font-heading italic text-lg text-[var(--text-primary)] leading-relaxed mb-6">"{t.quote}"</p>
                 <div className="text-xs font-body font-bold text-brand-gold uppercase tracking-wider">{t.name}</div>
                 <div className="text-xs text-[var(--text-secondary)] mt-1">{t.dept}</div>
@@ -1147,7 +1147,7 @@ function ContactPage({ lang = 'en' }) {
                             <span className="text-[10px]">📍</span>
                           </span>
                         </span>
-                        <span className={`absolute top-7 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
+                        <span className={`absolute top-7 start-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
                           {office.city}
                         </span>
                       </button>
@@ -1828,7 +1828,7 @@ function CSRPage({ lang }) {
             
             {/* Horizontal timeline bar */}
             <div className="relative flex justify-between items-center max-w-4xl mx-auto mb-10 px-4">
-              <div className="absolute left-0 right-0 h-[2px] bg-white/10 z-0"></div>
+              <div className="absolute start-0 end-0 h-[2px] bg-white/10 z-0"></div>
               
               {timelineStages.map((stage) => {
                 const isActive = activeStage === stage.id;

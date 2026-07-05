@@ -1,0 +1,56 @@
+{
+  "nav": {
+    "home": "首页",
+    "about": "关于我们",
+    "practice": "专业领域",
+    "clients": "合作伙伴",
+    "csr": "社会责任",
+    "lla": "LLA 联盟",
+    "insights": "法律资讯",
+    "book": "预约咨询",
+    "searchPlaceholder": "在网站中搜索...",
+    "searchNoResults": "未找到关于以下内容的搜索结果: ",
+    "searchPractices": "业务领域",
+    "searchAttorneys": "执业律师",
+    "searchInsights": "法律资讯",
+    "searchClose": "关闭搜索",
+    "searchCmd": "搜索",
+    "searchPages": "页面"
+  },
+  "footer": {
+    "headquarters": "总部",
+    "address1": "Level 14, Boulevard Plaza Tower 1",
+    "address2": "Downtown Dubai, UAE",
+    "contact": "联系我们",
+    "phone": "+971 4 555 5555",
+    "email": "info@lawgicalgroup.com",
+    "quickLinks": "快速链接",
+    "followUs": "关注我们",
+    "linkedin": "领英 (LinkedIn)",
+    "twitter": "推特 (Twitter)",
+    "instagram": "Instagram",
+    "rights": "版权所有",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
+  },
+  "home": {
+    "hero": {
+      "tagline": "全球视野，本土专精",
+      "title": "以卓越的战略法律服务赋能您的企业",
+      "desc": "Lawgical Group 是阿联酋领先的商事律师事务所，在复杂的商业环境中为区域及国际客户提供定制化的法律解决方案。",
+      "cta": "获取专家建议"
+    },
+    "stats": {
+      "years": "年专业经验",
+      "cases": "起成功案例",
+      "countries": "个覆盖国家",
+      "experts": "位法律专家"
+    }
+  },
+  "seo": {
+    "title": "Lawgical Group | 顶级企业法律服务 – 迪拜, 阿联酋",
+    "description": "Lawgical Group 是阿联酋首屈一指的商事律师事务所，在复杂的商业环境中为区域及国际客户提供定制化的战略法律解决方案。",
+    "ogSiteName": "Lawgical Group",
+    "ogTitle": "Lawgical Group - 战略法律顾问"
+  }
+}

@@ -1,199 +1,13 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 // Careers + Contact pages (with segmented chips and expanding panels)
 // Exports: CareersPage, ContactPage, ClientsPage, CSRPage, LLAPage
+import { CLIENT_STORIES_VIDEOS } from '@/lib/clientData';
+import { CinematicVideoPlayer } from '@/components/ui/CinematicVideoPlayer';
 
-const CLIENT_STORIES_VIDEOS = [
-  {
-    id: 'c1',
-    title: 'B2B Debt Recovery Operations',
-    titleZh: 'B2B 债务催收与回笼业务',
-    filename: 'Collection_Video-1.mp4',
-    path: '/videos/testimonials/collection-video.mp4',
-    client: 'Nikhat Badami',
-    role: 'Finance Director',
-    roleZh: '财务总监',
-    summary: 'A detailed overview of B2B collections, legal pre-litigation recovery, and attachment proceedings in Dubai Civil Courts.',
-    summaryAr: 'نظرة شاملة حول تحصيل الديون التجارية، والإجراءات القانونية السابقة للتقاضي، وأوامر الحجز في محاكم دبي المدنية.',
-    summaryZh: '详细介绍 B2B 账款催收、法律诉前清收以及迪拜民事法院的执行扣押程序。',
-    duration: '0:45'
-  },
-  {
-    id: 'c2',
-    title: 'Commercial Advisory & Structuring',
-    titleZh: '商业咨询与公司架构重组',
-    filename: 'Jalpa_Testimonial.mp4',
-    path: '/videos/testimonials/jalpa.mp4',
-    client: 'N H',
-    role: 'Corporate Client',
-    roleZh: '企业客户',
-    summary: 'Advising on complex regulatory frameworks, corporate restructurings, and shareholder alliances in the UAE mainland and freezones.',
-    summaryAr: 'تقديم الاستشارات القانونية حول الأطر التنظيمية المعقدة، وإعادة هيكلة الشركات، وتحالفات المساهمين في دبي والمناطق الحرة.',
-    summaryZh: '就阿联酋本土和免税区内复杂的监管框架、公司重组及股东联盟提供法律咨询。',
-    duration: '0:52'
-  },
-  {
-    id: 'c3',
-    title: 'DIAC Arbitration Proceedings',
-    titleZh: 'DIAC 仲裁代理程序',
-    filename: 'Mostafa_Testimonial.mp4',
-    path: '/videos/testimonials/mostafa.mp4',
-    client: 'Menka Pokhriyal',
-    role: 'Business Owner',
-    roleZh: '企业主',
-    summary: 'Representing commercial enterprise interests in high-stakes arbitration hearings under DIAC and ICC rules.',
-    summaryAr: 'تمثيل مصالح الشركات التجارية في جلسات التحكيم الكبرى بموجب قواعد مركز دبي للتحكيم الدولي وغرفة التجارة الدولية.',
-    summaryZh: '代表商业企业利益参与符合 DIAC 及 ICC 规则的高额仲裁听证会。',
-    duration: '1:14'
-  },
-  {
-    id: 'c4',
-    title: 'Real Estate & Rental Portfolio Litigation',
-    titleZh: '房地产与租赁业务组合诉讼',
-    filename: 'Shadhad_testimonial.mp4',
-    path: '/videos/testimonials/shadhad.mp4',
-    client: 'Neela Menon',
-    role: 'Property Management Partner',
-    roleZh: '资产管理合伙人',
-    summary: 'Securing landlord and developer property interests through litigation, rental dispute settlements, and DIFC courts.',
-    summaryAr: 'تأمين المصالح العقارية للملاك والمطورين من خلال التقاضي، وتسوية المنازعات الإيجارية، ومحاكم مركز دبي المالي العالمي.',
-    summaryZh: '通过诉讼、租赁争议调解及 DIFC 法院程序维护业主与开发商的资产权益。',
-    duration: '1:02'
-  },
-  {
-    id: 'c5',
-    title: 'Private Client Legal Counsel',
-    titleZh: '私人客户法律顾问服务',
-    filename: 'Srinivas_Singh.mp4',
-    path: '/videos/testimonials/srinivas-singh.mp4',
-    client: 'Movina Singh',
-    role: 'Private Client',
-    roleZh: '私人客户',
-    summary: 'Providing sensitive, personalized legal counsel and navigating medical negligence and clinical compensation claims.',
-    summaryAr: 'تقديم المشورة القانونية الشخصية الحساسة ومتابعة مطالبات التعويض الطبي والنزاعات المدنية للأفراد.',
-    summaryZh: '提供妥贴且个性化的法律咨询，应对医疗疏失指控及临床赔偿请求。',
-    duration: '1:28'
-  }
-];
 
-const CSR_VIDEOS = [
-  {
-    id: 'csr1',
-    title: 'World Gratitude Day Event',
-    titleZh: '世界感恩日盛典',
-    filename: 'World Gratitude Day.mov',
-    path: '/videos/csr/world-gratitude-day.mov',
-    category: 'philanthropy',
-    summary: 'Mobilizing employee volunteer teams to support local community centers and UAE family care foundations.',
-    summaryAr: 'تعبئة فرق التطوع من موظفينا لدعم مراكز المجتمع المحلي ومؤسسات رعاية الأسرة في دولة الإمارات.',
-    summaryZh: '组织员工志愿者团队支持本地社区中心和阿联酋家庭关怀基金会。'
-  },
-  {
-    id: 'csr2',
-    title: 'Breast Cancer Awareness Drive',
-    titleZh: '乳腺癌防治公益讲座',
-    filename: 'Breast-Cancer-Awareness.mov',
-    path: '/videos/csr/breast-cancer-awareness.mov',
-    category: 'philanthropy',
-    summary: 'Sponsoring medical check-ups, awareness workshops, and community support networks across Dubai.',
-    summaryAr: 'رعاية الفحوصات الطبية، وورش عمل التوعية، وشبكات الدعم المجتمعي للمرأة في مختلف أنحاء دبي.',
-    summaryZh: '在迪拜赞助体检、防癌科普讲座及社区支持网络。'
-  },
-  {
-    id: 'csr3',
-    title: 'Workplace Well-being & Stress Awareness',
-    titleZh: '职场身心健康与心理减压',
-    filename: 'International Stress Awareness Day-UK-Horizontal.mp4',
-    path: '/videos/csr/stress-awareness.mp4',
-    category: 'sustainability',
-    summary: 'Implementing eco-friendly workflows and stress management seminars to foster clean workplace conditions.',
-    summaryAr: 'تطبيق بيئات عمل خالية من المعاملات الورقية وندوات التثقيف النفسي للموظفين لتعزيز التنمية المستدامة.',
-    summaryZh: '推广绿色环保工作流并举办减压管理讲座，营造健康洁净的工作环境。'
-  },
-  {
-    id: 'csr4',
-    title: 'International Day of Education Support',
-    titleZh: '国际教育日支持计划',
-    filename: 'Website-International-Day-of-Education.mp4',
-    path: '/videos/csr/education-day.mp4',
-    category: 'empowerment',
-    summary: 'Funding academic legal scholarships and providing free legal literacy books for local Emirati schools.',
-    summaryAr: 'تمويل المنح الدراسية الأكاديمية القانونية وتوفير كتب التثقيف القانوني المجانية لطلاب المدارس المحلية.',
-    summaryZh: '资助法学学术奖学金，并向阿联酋本地学校赠送免费法律知识丛书。'
-  },
-  {
-    id: 'csr5',
-    title: 'UN Social Goals Alliance',
-    titleZh: '联合国社会目标联盟倡议',
-    filename: 'UN-Post-1.mov',
-    path: '/videos/csr/un-post.mov',
-    category: 'empowerment',
-    summary: 'Aligning corporate policies with UN sustainability benchmarks and offering pro-bono counsel for small business owners.',
-    summaryAr: 'مواءمة السياسات المؤسسية مع معايير الاستدامة للأمم المتحدة وتقديم استشارات قانونية مجانية لأصحاب المشاريع الصغيرة.',
-    summaryZh: '使公司政策与联合国可持续发展指标保持一致，并为小微企业主提供公益法律咨询。'
-  }
-];
+import { CSR_VIDEOS } from '@/lib/csrData';
 
-const LOGO_ROW1 = [
-  { id: 'first-flight', name: 'First Flight', path: '/images/logos/clients/first-flight.png' },
-  { id: 'sika', name: 'SIKA', path: '/images/logos/clients/sika.png' },
-  { id: 'fleurs', name: 'Fleurs', path: '/images/logos/clients/fleurs.png' },
-  { id: 'aims', name: 'AIMS', path: '/images/logos/clients/aims.png' },
-  { id: 'union-coop', name: 'Union Coop', path: '/images/logos/clients/union-coop.png' },
-  { id: 'saveto', name: 'Saveto', path: '/images/logos/clients/saveto.png' },
-  { id: 'danube', name: 'Danube', path: '/images/logos/clients/danube.png' },
-  { id: 'sibca', name: 'SIBCA', path: '/images/logos/clients/sibca.png' },
-  { id: 'britannia', name: 'Britannia', path: '/images/logos/clients/britannia.png' }
-];
 
-const LOGO_ROW2 = [
-  { id: 'transwill', name: 'Transwill', path: '/images/logos/clients/transwill.png' },
-  { id: 'aipl-tapes', name: 'AIPL Tapes Industry', path: '/images/logos/clients/aipl.png' },
-  { id: 'konecranes', name: 'Konecranes', path: '/images/logos/clients/konecranes.png' },
-  { id: 'pidilite', name: 'Pidilite', path: '/images/logos/clients/pidilite.png' },
-  { id: 'nova', name: 'Nova Systems Engineering', path: '/images/logos/clients/nova.png' },
-  { id: 'al-seeb', name: 'Al Seeb Real Estate', path: '/images/logos/clients/al-seeb.png' },
-  { id: 'c1-water', name: 'C1 Water Systems', path: '/images/logos/clients/c1-water.png' },
-  { id: 'ecs', name: 'ECS Global Wire & Cable', path: '/images/logos/clients/ecs.png' }
-];
-
-const LOGO_ROW3 = [
-  { id: 'chestertons', name: 'Chestertons', path: '/images/logos/clients/chestertons.png' },
-  { id: 'christies', name: 'Christie’s International Real Estate', path: '/images/logos/clients/christies.png' },
-  { id: 'link-middle-east', name: 'Link Middle East', path: '/images/logos/clients/link-middle-east.png' },
-  { id: 'seg', name: 'SEG (Safety Electrical)', path: '/images/logos/clients/seg.png' },
-  { id: 'falcon-group', name: 'Falcon Group', path: '/images/logos/clients/falcon-group.png' },
-  { id: 'johnson-arabia', name: 'Johnson Arabia', path: '/images/logos/clients/johnson-arabia.png' },
-  { id: 'culligan', name: 'Culligan Water', path: '/images/logos/clients/culligan.png' },
-  { id: 'beehive', name: 'Beehive', path: '/images/logos/clients/beehive.png' }
-];
-
-const CLIENT_UNIVERSE = [
-  { id: 'first-flight', name: 'First Flight', catEn: 'Logistics', catAr: 'الخدمات اللوجستية', path: '/images/logos/clients/first-flight.png' },
-  { id: 'sika', name: 'SIKA', catEn: 'Construction Materials', catAr: 'مواد البناء', path: '/images/logos/clients/sika.png' },
-  { id: 'fleurs', name: 'Fleurs', catEn: 'Consumer Goods', catAr: 'السلع الاستهلاكية', path: '/images/logos/clients/fleurs.png' },
-  { id: 'aims', name: 'AIMS', catEn: 'Education Services', catAr: 'الخدمات التعليمية', path: '/images/logos/clients/aims.png' },
-  { id: 'union-coop', name: 'Union Coop', catEn: 'Retail & Consumer', catAr: 'التجزئة والاستهلاك', path: '/images/logos/clients/union-coop.png' },
-  { id: 'saveto', name: 'Saveto', catEn: 'Construction & Materials', catAr: 'البناء والمواد', path: '/images/logos/clients/saveto.png' },
-  { id: 'danube', name: 'Danube', catEn: 'Logistics & Trade', catAr: 'الخدمات اللوجستية والتجارة', path: '/images/logos/clients/danube.png' },
-  { id: 'sibca', name: 'SIBCA', catEn: 'Construction & Systems', catAr: 'البناء والأنظمة', path: '/images/logos/clients/sibca.png' },
-  { id: 'britannia', name: 'Britannia', catEn: 'FMCG Foods', catAr: 'الأغذية الاستهلاكية', path: '/images/logos/clients/britannia.png' },
-  { id: 'transwill', name: 'Transwill', catEn: 'Logistics & Supply', catAr: 'الخدمات اللوجستية والإمداد', path: '/images/logos/clients/transwill.png' },
-  { id: 'aipl-tapes', name: 'AIPL Tapes Industry', catEn: 'Manufacturing', catAr: 'التصنيع والإنتاج', path: '/images/logos/clients/aipl.png' },
-  { id: 'konecranes', name: 'Konecranes', catEn: 'Industrial Cranes', catAr: 'الرافعات الصناعية', path: '/images/logos/clients/konecranes.png' },
-  { id: 'pidilite', name: 'Pidilite', catEn: 'Manufacturing & Adhesives', catAr: 'التصنيع والمواد اللاصقة', path: '/images/logos/clients/pidilite.png' },
-  { id: 'nova', name: 'Nova Systems Engineering', catEn: 'Engineering Services', catAr: 'الخدمات الهندسية', path: '/images/logos/clients/nova.png' },
-  { id: 'al-seeb', name: 'Al Seeb Real Estate', catEn: 'Real Estate Development', catAr: 'التطوير العقاري', path: '/images/logos/clients/al-seeb.png' },
-  { id: 'c1-water', name: 'C1 Water Systems', catEn: 'Utilities & Water', catAr: 'المياه والمرافق', path: '/images/logos/clients/c1-water.png' },
-  { id: 'ecs', name: 'ECS Global Wire & Cable', catEn: 'Industrial Manufacturing', catAr: 'التصنيع الصناعي', path: '/images/logos/clients/ecs.png' },
-  { id: 'chestertons', name: 'Chestertons', catEn: 'Real Estate Agency', catAr: 'الخدمات العقارية', path: '/images/logos/clients/chestertons.png' },
-  { id: 'christies', name: 'Christie’s International Real Estate', catEn: 'Luxury Brokerage', catAr: 'العقارات الفاخرة', path: '/images/logos/clients/christies.png' },
-  { id: 'link-middle-east', name: 'Link Middle East', catEn: 'Manufacturing & Steel', catAr: 'تصنيع الحديد والصلب', path: '/images/logos/clients/link-middle-east.png' },
-  { id: 'seg', name: 'SEG (Safety Electrical)', catEn: 'Engineering & Electrical', catAr: 'الهندسة الكهربائية والأسلاك', path: '/images/logos/clients/seg.png' },
-  { id: 'falcon-group', name: 'Falcon Group', catEn: 'Logistics Services', catAr: 'خدمات الدعم اللوجستي', path: '/images/logos/clients/falcon-group.png' },
-  { id: 'johnson-arabia', name: 'Johnson Arabia', catEn: 'Logistics & Equipment', catAr: 'تأجير المعدات واللوجستيات', path: '/images/logos/clients/johnson-arabia.png' },
-  { id: 'culligan', name: 'Culligan Water', catEn: 'Utilities & Treatment', catAr: 'معالجة المياه والمرافق', path: '/images/logos/clients/culligan.png' },
-  { id: 'beehive', name: 'Beehive', catEn: 'Fintech Financing', catAr: 'التمويل الرقمي المشترك', path: '/images/logos/clients/beehive.png' }
-];
 
 function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, className, isLarge = false, lang }) {
   const isPlaying = playingCardId === cardId;
@@ -269,7 +83,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-20"
+          className="absolute inset-0 w-full h-full object-cover object-center z-20"
           onClick={(e) => {
             if (isPlaying) {
               e.stopPropagation(); // Let browser default controls handle play/pause clicks
@@ -296,7 +110,7 @@ function InlineVideoCard({ cardId, video, playingCardId, setPlayingCardId, class
         
         {/* Duration badge */}
         <div
-          className="absolute bottom-3 right-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider"
+          className="absolute bottom-3 end-3 bg-black/70 border border-[var(--color-border)] text-brand-gold text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider"
           style={{
             opacity: isPlaying ? 0 : 1,
             transition: 'opacity 0.2s ease',
@@ -420,60 +234,6 @@ function VideoThumbnail({ src, onClick }) {
   );
 }
 
-function CinematicVideoPlayer({ video, onClose, relatedVideos = [], onPlayVideo }) {
-  if (!video) return null;
-
-  return (
-    <div className="video-modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="video-modal-container">
-        <button 
-          className="absolute top-4 right-4 z-50 w-8 h-8 rounded-full bg-black/60 border border-[var(--color-border)] text-white flex items-center justify-center hover:bg-brand-gold hover:text-black transition-colors"
-          onClick={onClose}
-          aria-label="Close video player"
-        >
-          ✕
-        </button>
-
-        <div className="video-modal-player-wrap">
-          <video 
-            src={video.path} 
-            controls 
-            autoPlay 
-            className="w-full h-full object-contain"
-          />
-        </div>
-
-        <div className="p-6 bg-[var(--surface)] text-[var(--text-primary)]">
-          <span className="text-[10px] font-body font-bold text-brand-gold uppercase tracking-wider block mb-1">
-            {video.client ? 'Client Story' : 'CSR Initiative'}
-          </span>
-          <h3 className="text-xl font-heading font-bold mb-2">{video.title}</h3>
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
-            {video.summary}
-          </p>
-
-          {relatedVideos.length > 0 && (
-            <div className="border-t border-[var(--color-border)] pt-4">
-              <span className="text-[9px] font-body font-bold text-brand-gold uppercase tracking-widest block mb-3">Related Video Stories</span>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {relatedVideos.slice(0, 4).map(rv => (
-                  <div 
-                    key={rv.id} 
-                    className="group cursor-pointer bg-[var(--background)]/60 border border-[var(--color-border)] p-3 rounded hover:border-brand-gold transition-all"
-                    onClick={() => onPlayVideo(rv)}
-                  >
-                    <div className="text-[10px] font-heading font-bold text-[var(--text-primary)] truncate group-hover:text-brand-gold transition-colors">{rv.title}</div>
-                    <div className="text-[8px] text-[var(--text-secondary)] uppercase mt-1">{rv.client || 'CSR Case'}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function PageScrollTracker({ sections, lang }) {
   const [activeSection, setActiveSection] = useState('');
@@ -590,7 +350,7 @@ function OfficeAccordion() {
                   <h3 className="text-lg font-heading font-bold text-[var(--text-primary)] mt-1">{office.name}</h3>
                 </div>
                 {!isExpanded && (
-                  <span className="text-brand-gold text-sm ml-2">📍</span>
+                  <span className="text-brand-gold text-sm ms-2">📍</span>
                 )}
               </div>
 
@@ -622,7 +382,7 @@ function OfficeAccordion() {
                 </div>
               ) : (
                 <div className="hidden md:block select-none pointer-events-none opacity-25">
-                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 pl-4">Expand Details</span>
+                  <span className="text-[9px] uppercase tracking-widest text-[var(--text-secondary)] font-bold transform -rotate-90 origin-left block whitespace-nowrap mt-4 ps-4">Expand Details</span>
                 </div>
               )}
             </div>
@@ -785,7 +545,7 @@ function CareersPage({ onNav, lang = 'en' }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {testimonials.map((t, i) => (
-              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-l-4 border-l-brand-gold">
+              <div key={i} className="p-8 border border-[var(--color-border)] bg-[var(--background)]/60 rounded-lg border-s-4 border-s-brand-gold">
                 <p className="font-heading italic text-lg text-[var(--text-primary)] leading-relaxed mb-6">"{t.quote}"</p>
                 <div className="text-xs font-body font-bold text-brand-gold uppercase tracking-wider">{t.name}</div>
                 <div className="text-xs text-[var(--text-secondary)] mt-1">{t.dept}</div>
@@ -1154,7 +914,7 @@ function ContactPage({ lang = 'en' }) {
                             <span className="text-[10px]">📍</span>
                           </span>
                         </span>
-                        <span className={`absolute top-7 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
+                        <span className={`absolute top-7 start-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--color-border)] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-lg whitespace-nowrap transition-opacity text-[var(--text-primary)] ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}>
                           {office.city}
                         </span>
                       </button>
@@ -1225,9 +985,7 @@ export default function ClientsPage({ onNav, lang }) {
 
   const trackerSections = [
     { id: 'clients-hero', labelEn: 'Immersion Hero', labelAr: 'مقدمة الغمر' },
-    { id: 'client-universe', labelEn: 'Client Universe', labelAr: 'عالم العملاء' },
-    { id: 'clients-mosaic', labelEn: 'Media Showcase', labelAr: 'معرض الفيديوهات' },
-    { id: 'clients-trust', labelEn: 'Trust Metrics', labelAr: 'مؤشرات الثقة' }
+    { id: 'clients-mosaic', labelEn: 'Media Showcase', labelAr: 'معرض الفيديوهات' }
   ];
 
   useEffect(() => {
@@ -1345,55 +1103,6 @@ export default function ClientsPage({ onNav, lang }) {
         </div>
       </section>
 
-      {/* CLIENT LOGO SHOWCASE SECTION */}
-      <section className="section bg-[var(--color-bg)] border-b border-[var(--color-border)]" id="client-universe">
-        <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12 fade-in">
-            <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">
-              {isAr ? 'شركاء النجاح' : 'CLIENTS'}
-            </span>
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-[var(--color-text)]">
-              {isAr ? 'عالم تفاعلي لشركائنا التجاريين' : 'Corporate Partner Ecosystem'}
-            </h2>
-            <div className="divider bg-brand-gold w-12 h-[2px] mx-auto mt-4"></div>
-          </div>
-
-          <div className="flex flex-col gap-6 w-full">
-            {/* Row 1 -> Left */}
-            <div className="logo-marquee-row">
-              <div className="logo-marquee-track-left">
-                {LOGO_ROW1.concat(LOGO_ROW1).map((client, idx) => (
-                  <div key={`${client.id}-r1-${idx}`} className="logo-showcase-item">
-                    <img src={client.path} alt={client.name} className="logo-showcase-img" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Row 2 -> Right */}
-            <div className="logo-marquee-row">
-              <div className="logo-marquee-track-right">
-                {LOGO_ROW2.concat(LOGO_ROW2).map((client, idx) => (
-                  <div key={`${client.id}-r2-${idx}`} className="logo-showcase-item">
-                    <img src={client.path} alt={client.name} className="logo-showcase-img" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Row 3 -> Left */}
-            <div className="logo-marquee-row">
-              <div className="logo-marquee-track-left">
-                {LOGO_ROW3.concat(LOGO_ROW3).map((client, idx) => (
-                  <div key={`${client.id}-r3-${idx}`} className="logo-showcase-item">
-                    <img src={client.path} alt={client.name} className="logo-showcase-img" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* MEDIA BRAND SHOWCASE (VIDEO MOSAIC) */}
       <section className="section bg-[var(--color-bg-surface)] border-b border-[var(--color-border)]" id="clients-mosaic">
@@ -1472,37 +1181,7 @@ export default function ClientsPage({ onNav, lang }) {
         </div>
       </section>
 
-      {/* TRUST METRICS SECTION */}
-      <section className="section bg-[var(--color-bg)]" id="clients-trust">
-        <div className="container">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="stat-item fade-in">
-              <div className="stat-number text-brand-gold">
-                <AnimatedCounter endValue="98%" />
-              </div>
-              <div className="stat-label text-[var(--color-text-muted)]">{isAr ? 'نسبة النجاح الإجمالية' : 'Total Success Rate'}</div>
-            </div>
-            <div className="stat-item fade-in">
-              <div className="stat-number text-brand-gold">
-                <AnimatedCounter endValue="200+" />
-              </div>
-              <div className="stat-label text-[var(--color-text-muted)]">{isAr ? 'عملاء الشركات النشطين' : 'Active Corporate Clients'}</div>
-            </div>
-            <div className="stat-item fade-in">
-              <div className="stat-number text-brand-gold">
-                <AnimatedCounter endValue="20+" />
-              </div>
-              <div className="stat-label text-[var(--color-text-muted)]">{isAr ? 'عقود من الخبرة بالدولة' : 'Years of UAE Advocacy'}</div>
-            </div>
-            <div className="stat-item fade-in">
-              <div className="stat-number text-brand-gold">
-                <AnimatedCounter endValue="130+" />
-              </div>
-              <div className="stat-label text-[var(--color-text-muted)]">{isAr ? 'دولة ممثلة بالشبكة' : 'Global Desks Represented'}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+
     </main>
   );
 }
@@ -1835,7 +1514,7 @@ function CSRPage({ lang }) {
             
             {/* Horizontal timeline bar */}
             <div className="relative flex justify-between items-center max-w-4xl mx-auto mb-10 px-4">
-              <div className="absolute left-0 right-0 h-[2px] bg-white/10 z-0"></div>
+              <div className="absolute start-0 end-0 h-[2px] bg-white/10 z-0"></div>
               
               {timelineStages.map((stage) => {
                 const isActive = activeStage === stage.id;

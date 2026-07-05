@@ -1,6 +1,5 @@
-﻿import { PRACTICE_PREVIEWS } from '@/lib/data';
+import { PRACTICE_PREVIEWS } from '@/lib/data';
 import React, { useState, useEffect, useRef } from 'react';
-import * as THREE from 'three';
 // About (with timeline & leadership spotlight) + Practice Areas (with image reveal cards)
 // Exports: AboutPage, PracticePage
 
@@ -120,343 +119,6 @@ const JOURNEY_PILLARS = [
 ];
 
 // --- SKYLINE IMAGE PATHS: Swap these to update the hero background without changing code ---
-const SKYLINE_IMAGES = {
-  // Primary skyline — the hero layer (use user's reference images for best quality)
-  primary: '/images/references/skyline-primary.jpeg',
-  // Secondary skyline for mid-depth parallax layer
-  secondary: '/images/references/skyline-secondary.jpeg',
-  // Atmospheric glow overlay
-  glow: '/images/references/skyline-glow.png',
-};
-
-function ThreeArchitectureBg({ active = true }) {
-  const mountRef = useRef(null);
-  const activeRef = useRef(active);
-
-  useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
-
-  useEffect(() => {
-    const isMobile = typeof window !== 'undefined' ? window.innerWidth < 768 : false;
-    if (isMobile) return;
-
-    if (false) {
-      console.warn('Three.js is not loaded.');
-      return;
-    }
-
-    const container = mountRef.current;
-    if (!container) return;
-
-    
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-
-    // --- SCENE SETUP ---
-    const scene = new THREE.Scene();
-
-    // Orthographic camera for image-plane layering (no perspective distortion on the images)
-    const aspect = width / height;
-    const frustumHeight = 2;
-    const frustumWidth = frustumHeight * aspect;
-    const camera = new THREE.OrthographicCamera(
-      -frustumWidth / 2, frustumWidth / 2,
-      frustumHeight / 2, -frustumHeight / 2,
-      0.1, 100
-    );
-    camera.position.set(0, 0, 10);
-    camera.lookAt(0, 0, 0);
-
-    // Renderer — transparent background so the CSS navy shows through
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
-
-    // Main group for all layers
-    const layerGroup = new THREE.Group();
-    scene.add(layerGroup);
-
-    // --- TEXTURE LOADER ---
-    const textureLoader = new THREE.TextureLoader();
-    const loadedTextures = [];
-
-    // Helper: create a textured plane that fills the viewport
-    const createImagePlane = (texturePath, z, opacity, scaleMultiplier, yOffset) => {
-      return new Promise((resolve) => {
-        textureLoader.load(texturePath, (texture) => {
-          texture.minFilter = THREE.LinearFilter;
-          texture.magFilter = THREE.LinearFilter;
-          texture.colorSpace = THREE.SRGBColorSpace;
-          loadedTextures.push(texture);
-
-          const imgAspect = texture.image.width / texture.image.height;
-          
-          // Scale the plane to cover the viewport completely (object-fit: cover)
-          let planeW, planeH;
-          if (imgAspect > aspect) {
-            // Image is wider — scale height to match, width overflows
-            planeH = frustumHeight * scaleMultiplier;
-            planeW = planeH * imgAspect;
-          } else {
-            // Image is taller — scale width to match, height overflows
-            planeW = frustumWidth * scaleMultiplier;
-            planeH = planeW / imgAspect;
-          }
-
-          const geometry = new THREE.PlaneGeometry(planeW, planeH);
-          const material = new THREE.MeshBasicMaterial({
-            map: texture,
-            transparent: true,
-            opacity: opacity,
-            depthTest: false,
-            depthWrite: false,
-          });
-
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.position.set(0, yOffset || 0, z);
-          mesh.userData.baseY = yOffset || 0;
-          mesh.userData.parallaxFactor = z; // deeper layers move less
-          layerGroup.add(mesh);
-          resolve(mesh);
-        }, undefined, () => {
-          // Texture load failed — resolve silently
-          resolve(null);
-        });
-      });
-    };
-
-    // Helper: create a reflected (flipped) plane for water reflection effect
-    const createReflectionPlane = (texturePath, z, opacity, yOffset) => {
-      return new Promise((resolve) => {
-        textureLoader.load(texturePath, (texture) => {
-          texture.minFilter = THREE.LinearFilter;
-          texture.magFilter = THREE.LinearFilter;
-          texture.colorSpace = THREE.SRGBColorSpace;
-          loadedTextures.push(texture);
-
-          const imgAspect = texture.image.width / texture.image.height;
-          let planeW, planeH;
-          if (imgAspect > aspect) {
-            planeH = frustumHeight * 0.55;
-            planeW = planeH * imgAspect;
-          } else {
-            planeW = frustumWidth * 1.15;
-            planeH = planeW / imgAspect;
-          }
-
-          const geometry = new THREE.PlaneGeometry(planeW, planeH);
-          const material = new THREE.MeshBasicMaterial({
-            map: texture,
-            transparent: true,
-            opacity: opacity,
-            depthTest: false,
-            depthWrite: false,
-          });
-
-          const mesh = new THREE.Mesh(geometry, material);
-          // Flip vertically for reflection
-          mesh.scale.y = -1;
-          mesh.position.set(0, yOffset, z);
-          mesh.userData.baseY = yOffset;
-          mesh.userData.isReflection = true;
-          layerGroup.add(mesh);
-          resolve(mesh);
-        }, undefined, () => resolve(null));
-      });
-    };
-
-    // --- FLOATING GOLD PARTICLES ---
-    const particleCount = 60;
-    const particlePositions = new Float32Array(particleCount * 3);
-    const particleSpeeds = [];
-
-    for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.random() - 0.5) * frustumWidth * 1.5;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * frustumHeight * 1.5;
-      particlePositions[i * 3 + 2] = 3 + Math.random() * 2;
-      particleSpeeds.push({
-        vx: (Math.random() - 0.5) * 0.0002,
-        vy: (Math.random() - 0.5) * 0.00015 + 0.00005,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-
-    const particleMaterial = new THREE.PointsMaterial({
-      color: 0xD4AF37,
-      size: 0.008,
-      transparent: true,
-      opacity: 0.25,
-      sizeAttenuation: true,
-      depthTest: false,
-    });
-
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
-    layerGroup.add(particles);
-
-    // --- LOAD ALL LAYERS ---
-    let skylinePlanes = [];
-
-    const initLayers = async () => {
-      const results = await Promise.all([
-        // Layer 0 — Background skyline (deepest, slight scale up for parallax room)
-        createImagePlane(SKYLINE_IMAGES.secondary, -2, 0.3, 1.2, 0.05),
-        // Layer 1 — Primary skyline (main visual, full opacity)
-        createImagePlane(SKYLINE_IMAGES.primary, 0, 0.85, 1.15, 0),
-        // Layer 2 — Atmospheric glow overlay
-        createImagePlane(SKYLINE_IMAGES.glow, 2, 0.15, 1.3, -0.15),
-        // Layer 3 — Water reflection (positioned below)
-        createReflectionPlane(SKYLINE_IMAGES.primary, -1, 0.12, -0.85),
-      ]);
-      skylinePlanes = results.filter(Boolean);
-    };
-
-    initLayers();
-
-    // --- ANIMATION LOOP ---
-    let animationFrameId;
-    let time = 0;
-
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      const newAspect = w / h;
-      const newFW = frustumHeight * newAspect;
-
-      camera.left = -newFW / 2;
-      camera.right = newFW / 2;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
-
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-
-      if (activeRef.current) {
-        time += 1;
-
-        // Ultra-subtle camera drift (barely perceptible)
-        const driftX = Math.sin(time * 0.00004) * 0.012;
-        const driftY = Math.cos(time * 0.00006) * 0.006;
-        camera.position.x = driftX;
-        camera.position.y = driftY;
-
-        // Subtle parallax on each layer based on depth
-        skylinePlanes.forEach((plane) => {
-          if (!plane) return;
-          const factor = plane.userData.parallaxFactor || 0;
-          const baseY = plane.userData.baseY || 0;
-          // Deeper layers drift less, foreground drifts more
-          plane.position.x = driftX * (1 + factor * 0.15);
-          plane.position.y = baseY + driftY * (1 + factor * 0.1);
-
-          // Subtle opacity breathing for reflection layer
-          if (plane.userData.isReflection) {
-            plane.material.opacity = 0.10 + Math.sin(time * 0.0003) * 0.03;
-          }
-        });
-
-        // Animate floating particles
-        const positions = particleGeometry.attributes.position.array;
-        for (let i = 0; i < particleCount; i++) {
-          const s = particleSpeeds[i];
-          positions[i * 3] += s.vx;
-          positions[i * 3 + 1] += s.vy;
-
-          // Wrap particles that leave view
-          if (positions[i * 3 + 1] > frustumHeight) {
-            positions[i * 3 + 1] = -frustumHeight;
-            positions[i * 3] = (Math.random() - 0.5) * frustumWidth * 1.5;
-          }
-          if (Math.abs(positions[i * 3]) > frustumWidth) {
-            positions[i * 3] = -positions[i * 3] * 0.9;
-          }
-        }
-        particleGeometry.attributes.position.needsUpdate = true;
-
-        // Subtle particle opacity pulse
-        particleMaterial.opacity = 0.2 + Math.sin(time * 0.0005) * 0.08;
-
-        renderer.render(scene, camera);
-      }
-    };
-
-    animate();
-
-    // --- CLEANUP ---
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
-
-      // Dispose textures
-      loadedTextures.forEach(t => t.dispose());
-
-      // Dispose geometries and materials
-      scene.traverse((object) => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) {
-          if (Array.isArray(object.material)) {
-            object.material.forEach(m => {
-              if (m.map) m.map.dispose();
-              m.dispose();
-            });
-          } else {
-            if (object.material.map) object.material.map.dispose();
-            object.material.dispose();
-          }
-        }
-      });
-
-      renderer.dispose();
-      if (container && renderer.domElement.parentNode) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, []);
-
-  // Mobile: static CSS background fallback
-  const isMobile = typeof window !== 'undefined' ? window.innerWidth < 768 : false;
-  if (isMobile) {
-    return (
-      <div 
-        className="journey-three-bg-canvas"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-          backgroundImage: `url('${SKYLINE_IMAGES.primary}')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center 40%',
-          backgroundRepeat: 'no-repeat',
-          opacity: 0.5,
-          filter: 'brightness(0.7)',
-        }}
-      />
-    );
-  }
-
-  return (
-    <div 
-      ref={mountRef} 
-      className="journey-three-bg-canvas" 
-      style={{ 
-        position: 'absolute', 
-        inset: 0, 
-        zIndex: 0, 
-        pointerEvents: 'none',
-        opacity: 1
-      }} 
-    />
-  );
-}
 
 
 function AboutScrollJourney({ lang }) {
@@ -515,7 +177,7 @@ function AboutScrollJourney({ lang }) {
       <div className="journey-sticky-content">
         {/* Intro Screen */}
         <div className={`journey-intro-pane ${activeStep === 0 ? 'active' : ''}`}>
-          <ThreeArchitectureBg active={activeStep === 0} />
+          
           
           <div className="relative z-10">
             <h1 className="journey-intro-title">
@@ -651,26 +313,6 @@ export default function AboutPage({ attorneys, onNav, lang }) {
       {/* Scroll Journey Intro */}
       <AboutScrollJourney lang={lang} />
 
-      {/* Dark Header */}
-      {(() => {
-        const T = {
-          en: { eyebrow: 'Who We Are', title: 'About Lawgical Group', desc: 'A premier corporate law firm built on two decades of experience serving businesses across the UAE and GCC.' },
-          ar: { eyebrow: 'من نحن', title: 'حول مجموعة لوجيكال', desc: 'شركة محاماة رائدة للشركات مبنية على عقدين من الخبرة في خدمة الشركات في جميع أنحاء الإمارات والخليج.' },
-          zh: { eyebrow: '关于我们', title: '关于 Lawgical Group', desc: '一家依托二十载行业积淀、竭诚服务阿联酋与海合会地区企业的一流公司法律事务所。' }
-        }[lang] || { en: {} };
-        return (
-          <section className="section bg-[var(--surface)] pt-32 pb-24 border-b border-[var(--color-border)] fade-in" id="about-story-start">
-            <div className="container">
-              <div style={{ maxWidth: 640 }}>
-                <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-                <h1 className="text-4xl md:text-5xl font-heading font-bold text-[var(--text-primary)] mb-6">{T.title}</h1>
-                <div className="divider bg-brand-gold w-12 h-[2px] mb-8"></div>
-                <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{T.desc}</p>
-              </div>
-            </div>
-          </section>
-        );
-      })()}
 
       {/* Mission + Vision */}
       {(() => {
@@ -772,57 +414,35 @@ export default function AboutPage({ attorneys, onNav, lang }) {
         </div>
       </section>
 
-      {/* Senior Team with Spotlight Interaction */}
+      {/* Team Transition Section */}
       <section className="section bg-[var(--surface)] fade-in">
         <div className="container">
-          {(() => {
-            const T = {
-              en: { eyebrow: 'Leadership', title: 'Our Senior Team', btn: 'View All Attorneys' },
-              ar: { eyebrow: 'القيادة', title: 'فريقنا رفيع المستوى', btn: 'عرض جميع المحامين' },
-              zh: { eyebrow: '管理团队', title: '我们的资深团队', btn: '查看所有出庭律师' }
-            }[lang] || { en: {} };
-            return (
-              <div className="flex flex-wrap justify-between items-end mb-12 gap-6">
-                <div>
-                  <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-2">{T.eyebrow}</span>
-                  <h2 className="text-3xl font-heading font-bold text-[var(--text-primary)]">{T.title}</h2>
-                </div>
-                <button className="btn btn-outline-white border border-[var(--color-border)] hover:bg-[var(--color-accent-muted)] hover:text-brand-gold text-[var(--text-primary)] px-6 py-2.5 font-semibold text-xs tracking-wider uppercase" onClick={() => onNav('attorneys')}>
-                  {T.btn}
-                </button>
-              </div>
-            );
-          })()}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 attorneys-grid-container">
-            {attorneys.slice(0, 4).map(a => {
-              const name = lang === 'zh' ? (a.nameZh || a.name) : a.name;
-              const title = lang === 'zh' ? (a.titleZh || a.title) : a.title;
-              const prac = lang === 'zh' ? (a.practiceZh || a.practice) : a.practice;
-              const btnTooltip = { en: 'View Bio', ar: 'عرض السيرة الذاتية', zh: '查看简历' }[lang] || 'View Bio';
-              return (
-                <div 
-                  key={a.id} 
-                  className="attorney-card group bg-[var(--background)]/60 border border-[var(--color-border)] rounded-lg overflow-hidden flex flex-col cursor-pointer"
-                  onClick={() => onNav('attorneys')}
-                  data-cursor-tooltip={btnTooltip}
-                >
-                  <div className="spotlight-container aspect-[4/5] bg-gradient-to-b from-brand-charcoal to-brand-navy flex items-center justify-center relative">
-                    <div className="spotlight-overlay"></div>
-                    {a.image ? (
-                      <img src={a.image} alt={name} className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 relative z-0"  style={{ objectPosition: a.focalPoint || 'center top' }} />
-                    ) : (
-                      <span className="attorney-initials text-[var(--text-secondary)]/20 font-heading text-6xl font-bold">{a.initials}</span>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-transparent to-transparent z-10 opacity-60"></div>
-                  </div>
-                  <div className="attorney-info p-6 flex-1 flex flex-col justify-end">
-                    <div className="attorney-name text-lg font-heading font-bold text-[var(--text-primary)] mb-1">{name}</div>
-                    <div className="attorney-title text-[10px] font-body font-bold text-brand-gold uppercase tracking-wider mb-2">{title}</div>
-                    <div className="attorney-practice text-xs text-[var(--text-secondary)]">{prac}</div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="bg-[var(--background)]/60 border border-[var(--color-border)] rounded-2xl p-12 lg:p-16 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-16">
+            <div className="flex-1">
+              <span className="eyebrow text-brand-gold text-xs uppercase tracking-widest block mb-4">
+                {lang === 'ar' ? 'فريقنا' : (lang === 'zh' ? '我们的团队' : 'Our Team')}
+              </span>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold text-[var(--text-primary)] mb-4">
+                {lang === 'ar' ? 'تعرف على الأشخاص وراء Lawgical' : (lang === 'zh' ? '认识 Lawgical 背后的核心人物' : 'Meet the People Behind Lawgical')}
+              </h2>
+              <p className="text-[var(--text-secondary)] text-sm leading-relaxed max-w-xl">
+                {lang === 'ar' 
+                  ? 'فريق من المحترفين القانونيين ذوي الخبرة الملتزمين بتقديم المشورة الاستراتيجية والخبرة العابرة للحدود وعلاقات العملاء الموثوقة.' 
+                  : (lang === 'zh' 
+                    ? '一支由经验丰富的法律专业人士组成的团队，致力于提供战略咨询、跨境专业知识和值得信赖的客户关系。' 
+                    : 'A team of experienced legal professionals committed to delivering strategic counsel, cross-border expertise, and trusted client relationships.')}
+              </p>
+            </div>
+            <div>
+              <button 
+                onClick={() => onNav('attorneys')}
+                className="group relative inline-flex items-center gap-2 text-sm font-heading font-bold uppercase tracking-widest text-[var(--text-primary)] hover:text-brand-gold transition-colors py-2"
+              >
+                <span>{lang === 'ar' ? 'عرض فريقنا' : (lang === 'zh' ? '查看我们的团队' : 'View Our Team')}</span>
+                <span className="transition-transform duration-300 group-hover:translate-x-2">→</span>
+                <span className="absolute start-0 bottom-0 w-0 h-[1px] bg-brand-gold transition-all duration-300 group-hover:w-full"></span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
